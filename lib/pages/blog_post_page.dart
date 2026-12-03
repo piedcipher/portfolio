@@ -1,4 +1,5 @@
 import 'package:flutter/gestures.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_markdown/flutter_markdown.dart';
 import 'package:pointer_interceptor/pointer_interceptor.dart';
@@ -15,6 +16,28 @@ class BlogPostPage extends StatelessWidget {
   final String slug;
 
   static const _repository = GitHubBlogRepository();
+
+  Future<void> _copyPostLink(BuildContext context) async {
+    final currentUri = Uri.base;
+    final encodedSlug = Uri.encodeComponent(slug);
+    final postUri = currentUri.fragment.startsWith('/blog/')
+        ? currentUri.replace(
+            query: '',
+            fragment: '/blog/$encodedSlug',
+          )
+        : currentUri.replace(
+            path: '/blog/$encodedSlug',
+            query: '',
+            fragment: '',
+          );
+    await Clipboard.setData(ClipboardData(text: postUri.toString()));
+    if (!context.mounted) {
+      return;
+    }
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Blog link copied to clipboard.')),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -51,6 +74,11 @@ class BlogPostPage extends StatelessWidget {
                           fontWeight: FontWeight.w600,
                         ),
                       ),
+                    ),
+                    IconButton(
+                      tooltip: 'Copy blog link',
+                      onPressed: () => _copyPostLink(context),
+                      icon: const Icon(Icons.copy),
                     ),
                   ],
                 ),
