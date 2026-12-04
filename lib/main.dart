@@ -6,6 +6,7 @@ import 'package:tirth_today/pages/animals_page.dart' deferred as animals;
 import 'package:tirth_today/pages/art_page.dart' deferred as art_page;
 import 'package:tirth_today/pages/blog_list_page.dart' deferred as blog_list;
 import 'package:tirth_today/pages/blog_post_page.dart' deferred as blog_post;
+import 'package:tirth_today/pages/dfa_page.dart';
 import 'package:tirth_today/pages/flutter_job_board.dart'
     deferred as flutter_job_board;
 import 'package:tirth_today/pages/home_page.dart';
@@ -63,6 +64,7 @@ class _MyAppState extends State<MyApp> {
       themeMode: _themeMode,
       routes: {
         '/': (_) => MyHomePage(onToggleTheme: _toggleTheme),
+        '/dfa': (_) => const DfaPage(),
         '/flutter-job-board': (_) => DeferredPage(
           loadLibrary: flutter_job_board.loadLibrary,
           builder: (_) => flutter_job_board.FlutterJobBoard(),
