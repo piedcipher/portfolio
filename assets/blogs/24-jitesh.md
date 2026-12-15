@@ -2,17 +2,17 @@
 title: Jitesh: Takes, Work, and Hot Wheels
 date: 2026-12-15
 read_time: 1
-tags: [People, Tech, Hot Wheels, Food]
+tags: [People, Tech, Hot Wheels, Food, TDD, Golang]
 ---
 
 # Jitesh: Takes, Work, and Hot Wheels
 
-I’ve barely interacted with Jitesh. Most of my impression comes from what he puts out: sharp takes, jokes that land, blogs, and paper implementations.
+I’ve barely talked with Jitesh, but I like seeing his stuff pop up. His takes are sharp, the jokes are good, and every now and then he posts a proper banger that makes me stop scrolling.
 
-The work is what gets my respect. Plenty of people can say an idea is interesting. Fewer sit down and build it. Curiosity is easy. Following it through takes discipline.
+The paper implementations are what really impress me. Plenty of us save papers for later. Actually sitting down and building from one is a different thing. It takes patience, and I respect that.
 
-Then there are the Hot Wheels and the food posts. Different interests, same attention to detail. A small car gets a proper look. A meal gets its moment. Fair enough. If something’s worth enjoying, it’s worth noticing.
+Then there are the Hot Wheels and the food posts. Nice contrast: serious technical work, tiny cars, and meals that look great. Not everything needs a grand explanation. Sometimes you just like what you like.
 
-I’m impressed by Jitesh. He seems to follow his curiosity without needing to turn it into a performance. Good work, good jokes, and excellent taste in tiny cars. That’s a respectable use of the internet.
+I don’t know him well, so this is just my view from the timeline. Still, I’m glad I came across his work. Good ideas, good jokes, and a reason to check back.
 
 Follow him on [X](https://x.com/Jitesh_117) or visit [jiteshcodes.com](https://jiteshcodes.com).
