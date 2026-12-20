@@ -153,6 +153,12 @@ class _HomePageState extends State<HomePage> {
             onTap: () => Navigator.of(context).pushNamed('/animals'),
             palette: palette,
           ),
+          _buildDrawerItem(
+            icon: Icons.auto_awesome_outlined,
+            title: 'Madhyasth Darshan',
+            onTap: () => Navigator.of(context).pushNamed('/madhyasth-darshan'),
+            palette: palette,
+          ),
           const Divider(),
           _buildDrawerItem(
             icon: Icons.mail_outline,
@@ -453,6 +459,17 @@ class _HomePageState extends State<HomePage> {
                         },
                         label: Text(
                           'Animals',
+                          style: TextStyle(color: palette.ink),
+                        ),
+                        palette: palette,
+                        isMobile: false,
+                      ),
+                      _buildResponsiveButton(
+                        onPressed: () {
+                          Navigator.of(context).pushNamed('/madhyasth-darshan');
+                        },
+                        label: Text(
+                          'Madhyasth Darshan',
                           style: TextStyle(color: palette.ink),
                         ),
                         palette: palette,

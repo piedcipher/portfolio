@@ -10,6 +10,7 @@ import 'package:tirth_today/pages/dfa_page.dart';
 import 'package:tirth_today/pages/flutter_job_board.dart'
     deferred as flutter_job_board;
 import 'package:tirth_today/pages/home_page.dart';
+import 'package:tirth_today/pages/madhyasth_darshan_page.dart' deferred as madhyasth;
 import 'package:tirth_today/pages/rough_page.dart';
 import 'package:tirth_today/pages/work_experience_page.dart';
 import 'package:tirth_today/utils/constants.dart';
@@ -65,6 +66,10 @@ class _MyAppState extends State<MyApp> {
       routes: {
         '/': (_) => MyHomePage(onToggleTheme: _toggleTheme),
         '/dfa': (_) => const DfaPage(),
+        '/madhyasth-darshan': (_) => DeferredPage(
+          loadLibrary: madhyasth.loadLibrary,
+          builder: (_) => madhyasth.MadhyasthDarshanPage(),
+        ),
         '/flutter-job-board': (_) => DeferredPage(
           loadLibrary: flutter_job_board.loadLibrary,
           builder: (_) => flutter_job_board.FlutterJobBoard(),

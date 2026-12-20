@@ -7,7 +7,7 @@ from pathlib import Path
 
 SITE_URL = "https://tirth.today"
 BLOG_DIRECTORY = Path("assets/blogs")
-STATIC_PATHS = ("/", "/blog/", "/animals", "/flutter-job-board")
+STATIC_PATHS = ("/", "/blog/", "/animals", "/flutter-job-board", "/madhyasth-darshan")
 DATE_PATTERN = re.compile(r"^date:\s*['\"]?(\d{4}-\d{2}-\d{2})['\"]?\s*$", re.MULTILINE)
 TITLE_PATTERN = re.compile(r"^title:\s*(.*?)\s*$", re.MULTILINE)
 
