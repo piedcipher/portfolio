@@ -8,6 +8,7 @@ void main() {
 
     expect(find.textContaining('Madhyansh, the center.'), findsOneWidget);
     await tester.ensureVisible(find.text('Mun · मन'));
+    await tester.pump();
     await tester.tap(find.text('Mun · मन'));
     await tester.pump();
     expect(find.textContaining('Outermost orbit.'), findsOneWidget);
