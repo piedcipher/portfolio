@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tirth_today/pages/madhyasth_darshan_page.dart';
 
@@ -39,6 +39,34 @@ void main() {
         child: MadhyasthDarshanPage(),
       ),
     ));
+    await tester.pump(const Duration(seconds: 1));
     expect(tester.hasRunningAnimations, isFalse);
+  });
+
+  testWidgets('progress counts each explored orbit only once', (tester) async {
+    await tester.pumpWidget(const MaterialApp(home: MadhyasthDarshanPage()));
+
+    expect(find.text('1 of 5 orbits explored'), findsOneWidget);
+    final mun = find.text('Mun · मन');
+    await tester.ensureVisible(mun);
+    await tester.pump();
+    await tester.tap(mun);
+    await tester.pump();
+    await tester.tap(mun);
+    await tester.pump();
+    await tester.drag(find.byType(ListView), const Offset(0, 1000));
+    await tester.pump();
+    expect(find.text('2 of 5 orbits explored'), findsOneWidget);
+
+    for (final name in ['Vritti · वृत्ति', 'Chitta · चित्त', 'Buddhi · बुद्धि']) {
+      final button = find.text(name);
+      await tester.ensureVisible(button);
+      await tester.pump();
+      await tester.tap(button);
+      await tester.pump();
+    }
+    await tester.drag(find.byType(ListView), const Offset(0, 1000));
+    await tester.pump();
+    expect(find.text('All five orbits explored!'), findsOneWidget);
   });
 }

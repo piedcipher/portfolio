@@ -21,6 +21,8 @@ dependencies:
   pointer_interceptor:
   material_ui:
   web:
+  flutter_scene: ^0.25.1
+  vector_math: ^2.4.4
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -28,6 +30,8 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  shaders:
+    - shaders/orbit_glow.frag
   fonts:
     - family: Pangolin
       fonts:

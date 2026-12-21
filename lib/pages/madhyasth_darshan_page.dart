@@ -1,6 +1,8 @@
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:tirth_today/widgets/orbit_core.dart';
 
 class _Orbit {
   const _Orbit(this.name, this.hindi, this.emoji, this.role, this.note, this.scale, this.speed);
@@ -37,6 +39,8 @@ class _MadhyasthDarshanPageState extends State<MadhyasthDarshanPage>
     duration: const Duration(seconds: 48),
   );
   int _selected = 4;
+  final Set<int> _visited = {4};
+  final _glowProgram = ui.FragmentProgram.fromAsset('shaders/orbit_glow.frag');
 
   @override
   void didChangeDependencies() {
@@ -54,7 +58,10 @@ class _MadhyasthDarshanPageState extends State<MadhyasthDarshanPage>
     super.dispose();
   }
 
-  void _select(int index) => setState(() => _selected = index);
+  void _select(int index) => setState(() {
+    _selected = index;
+    _visited.add(index);
+  });
 
   void _selectAt(Offset position, double size) {
     final distance = (position - Offset(size / 2, size / 2)).distance;
@@ -100,6 +107,31 @@ class _MadhyasthDarshanPageState extends State<MadhyasthDarshanPage>
               child: Text('Five orbits of jeevan',
                   style: TextStyle(color: Colors.white, fontSize: 18)),
             ),
+            const Center(
+              child: Text(
+                'Existence is coexistence.',
+                textAlign: TextAlign.center,
+                style: TextStyle(color: Colors.white, fontSize: 16),
+              ),
+            ),
+            const Center(
+              child: Text(
+                "I created this art inspired by Dhavnit's session.",
+                textAlign: TextAlign.center,
+                style: TextStyle(color: Colors.white70),
+              ),
+            ),
+            Center(
+              child: Semantics(
+                liveRegion: true,
+                child: Text(
+                  _visited.length == _orbits.length
+                      ? 'All five orbits explored!'
+                      : '${_visited.length} of ${_orbits.length} orbits explored',
+                  style: const TextStyle(color: Colors.white),
+                ),
+              ),
+            ),
             const SizedBox(height: 16),
             Center(
               child: ConstrainedBox(
@@ -112,11 +144,45 @@ class _MadhyasthDarshanPageState extends State<MadhyasthDarshanPage>
                         onTapUp: (details) => _selectAt(details.localPosition, size),
                         child: SizedBox.square(
                           dimension: size,
-                          child: AnimatedBuilder(
-                            animation: _controller,
-                            builder: (context, child) => CustomPaint(
-                              painter: _OrbitPainter(_controller.value, _selected),
-                            ),
+                          child: Stack(
+                            alignment: Alignment.center,
+                            children: [
+                              FutureBuilder<ui.FragmentProgram>(
+                                future: _glowProgram,
+                                builder: (context, snapshot) {
+                                  if (snapshot.hasError) {
+                                    return const Text(
+                                      'Glow unavailable',
+                                      style: TextStyle(color: Colors.white),
+                                    );
+                                  }
+                                  if (!snapshot.hasData) return const SizedBox.shrink();
+                                  return AnimatedBuilder(
+                                    animation: _controller,
+                                    builder: (context, _) => CustomPaint(
+                                      size: Size.square(size),
+                                      painter: _GlowPainter(
+                                        snapshot.requireData,
+                                        _controller.value,
+                                      ),
+                                    ),
+                                  );
+                                },
+                              ),
+                              const IgnorePointer(
+                                child: SizedBox.square(
+                                  dimension: 44,
+                                  child: OrbitCore(),
+                                ),
+                              ),
+                              AnimatedBuilder(
+                                animation: _controller,
+                                builder: (context, child) => CustomPaint(
+                                  size: Size.square(size),
+                                  painter: _OrbitPainter(_controller.value, _selected),
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                       ),
@@ -245,7 +311,6 @@ class _OrbitPainter extends CustomPainter {
       canvas.drawCircle(position, 19, Paint()..color = Colors.white..style = PaintingStyle.stroke);
       _paintEmoji(canvas, position, orbit.emoji, 20);
     }
-    canvas.drawCircle(center, 22, Paint()..color = const Color(0xFF805400));
     canvas.drawCircle(
       center,
       22,
@@ -254,7 +319,6 @@ class _OrbitPainter extends CustomPainter {
         ..style = PaintingStyle.stroke
         ..strokeWidth = selected == 4 ? 3 : 1.5,
     );
-    _paintEmoji(canvas, center, _orbits[4].emoji, 24);
   }
 
   void _paintEmoji(Canvas canvas, Offset position, String emoji, double fontSize) {
@@ -268,4 +332,29 @@ class _OrbitPainter extends CustomPainter {
   @override
   bool shouldRepaint(_OrbitPainter oldDelegate) =>
       oldDelegate.progress != progress || oldDelegate.selected != selected;
+}
+
+class _GlowPainter extends CustomPainter {
+  _GlowPainter(this.program, this.progress);
+
+  final ui.FragmentProgram program;
+  final double progress;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final shader = program.fragmentShader();
+    // Indexed uniforms keep the shader compatible with Flutter 3.47.
+    // ignore: deprecated_member_use
+    shader.setFloat(0, size.width);
+    // ignore: deprecated_member_use
+    shader.setFloat(1, size.height);
+    // ignore: deprecated_member_use
+    shader.setFloat(2, progress * math.pi * 2);
+    canvas.drawRect(Offset.zero & size, Paint()..shader = shader);
+    shader.dispose();
+  }
+
+  @override
+  bool shouldRepaint(_GlowPainter oldDelegate) =>
+      oldDelegate.program != program || oldDelegate.progress != progress;
 }

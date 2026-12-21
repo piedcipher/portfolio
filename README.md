@@ -4,6 +4,10 @@ my portfolio site
 
 Use the **Dark theme** / **Light theme** control on the home page to switch between themes.
 
+The Madhyasth Darshan page uses Flutter Scene and requires Flutter 3.47.6 or
+newer. On the web it requires WebGL2; native development needs
+`flutter run --enable-flutter-gpu`.
+
 Blog posts can display a staggered photo gallery by placing consecutive Markdown
 images between `<!-- gallery -->` and `<!-- /gallery -->` markers. Store the
 images directly in `assets/blogs_assets/` and use paths such as
