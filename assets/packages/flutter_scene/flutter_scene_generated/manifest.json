@@ -1,0 +1,118 @@
+{
+  "schema": 3,
+  "package": "flutter_scene",
+  "entries": [
+    {
+      "family": "material",
+      "id": "physical",
+      "owner": "scene3d",
+      "file": "opengl_es/material.physical.dfa500ed.index.json",
+      "stamp": "45918dafd5bb8956",
+      "target": "openglEs"
+    },
+    {
+      "family": "material",
+      "id": "physical",
+      "owner": "scene3d",
+      "file": "opengl_es_vulkan/material.physical.13c684fa.index.json",
+      "stamp": "14f05f7ac6db3dd7",
+      "target": "openglEs,vulkan"
+    },
+    {
+      "family": "material",
+      "id": "physical#shaderbundle",
+      "owner": "scene3d",
+      "file": "opengl_es/material.physical.dfa500ed.shaderbundle",
+      "stamp": "45918dafd5bb8956",
+      "target": "openglEs"
+    },
+    {
+      "family": "material",
+      "id": "physical#shaderbundle",
+      "owner": "scene3d",
+      "file": "opengl_es_vulkan/material.physical.13c684fa.shaderbundle",
+      "stamp": "14f05f7ac6db3dd7",
+      "target": "openglEs,vulkan"
+    },
+    {
+      "family": "material",
+      "id": "physical#sidecar",
+      "owner": "scene3d",
+      "file": "opengl_es/material.physical.dfa500ed.fmat.json",
+      "stamp": "45918dafd5bb8956",
+      "target": "openglEs"
+    },
+    {
+      "family": "material",
+      "id": "physical#sidecar",
+      "owner": "scene3d",
+      "file": "opengl_es_vulkan/material.physical.13c684fa.fmat.json",
+      "stamp": "14f05f7ac6db3dd7",
+      "target": "openglEs,vulkan"
+    },
+    {
+      "family": "shaderBundle",
+      "id": "base",
+      "owner": "scene3d",
+      "file": "opengl_es/shaderbundle.base.36bbda88.shaderbundle",
+      "stamp": "03c2e1e95d4acefb",
+      "target": "openglEs"
+    },
+    {
+      "family": "shaderBundle",
+      "id": "base",
+      "owner": "scene3d",
+      "file": "opengl_es_vulkan/shaderbundle.base.b016a5ad.shaderbundle",
+      "stamp": "07a5465636fe08c4",
+      "target": "openglEs,vulkan"
+    },
+    {
+      "family": "shaderBundle",
+      "id": "canvas",
+      "owner": "scene3d",
+      "file": "opengl_es/shaderbundle.canvas.36109b88.shaderbundle",
+      "stamp": "e6a81b791416775c",
+      "target": "openglEs"
+    },
+    {
+      "family": "shaderBundle",
+      "id": "canvas",
+      "owner": "scene3d",
+      "file": "opengl_es_vulkan/shaderbundle.canvas.e6827653.shaderbundle",
+      "stamp": "bbd767c7abdfa993",
+      "target": "openglEs,vulkan"
+    },
+    {
+      "family": "shaderBundle",
+      "id": "compute",
+      "owner": "scene3d",
+      "file": "opengl_es/shaderbundle.compute.d706955d.shaderbundle",
+      "stamp": "6d6940e7073e8def",
+      "target": "openglEs"
+    },
+    {
+      "family": "shaderBundle",
+      "id": "compute",
+      "owner": "scene3d",
+      "file": "opengl_es_vulkan/shaderbundle.compute.9398cb3d.shaderbundle",
+      "stamp": "d8c08ec20799c6a8",
+      "target": "openglEs,vulkan"
+    },
+    {
+      "family": "shaderBundle",
+      "id": "parallax",
+      "owner": "scene3d",
+      "file": "opengl_es/shaderbundle.parallax.492ae348.shaderbundle",
+      "stamp": "d38ec1e04a2af3a3",
+      "target": "openglEs"
+    },
+    {
+      "family": "shaderBundle",
+      "id": "parallax",
+      "owner": "scene3d",
+      "file": "opengl_es_vulkan/shaderbundle.parallax.5db6a69f.shaderbundle",
+      "stamp": "78cb36f521beb3e2",
+      "target": "openglEs,vulkan"
+    }
+  ]
+}
