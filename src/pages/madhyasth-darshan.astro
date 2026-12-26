@@ -1,0 +1,59 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import PageHeader from '../components/PageHeader.astro';
+import { orbits } from '../lib/orbits';
+
+const first = orbits[4];
+---
+<Base title="Madhyasth Darshan | Tirth Patel" description="An interactive piece of art on the five orbits of jeevan, inspired by Madhyasth Darshan.">
+  <main class="page darshan">
+    <PageHeader title="Madhyasth Darshan" back="/" />
+    <div class="lead">
+      <p>Five orbits of jeevan</p>
+      <p>Existence is coexistence.</p>
+      <p>I created this art inspired by Dhavnit's session.</p>
+      <p id="progress" role="status">1 of 5 orbits explored</p>
+    </div>
+    <div class="orbit" aria-hidden="true"><canvas id="glow"></canvas><canvas id="rings"></canvas></div>
+    <div class="details">
+      <div class="info" aria-live="polite">
+        <h2 id="orbit-name">{first.emoji}  {first.name} · {first.hindi}</h2>
+        <p id="orbit-note">{first.note}</p>
+      </div>
+      <p>Select an orbit</p>
+      {orbits.map((orbit, i) => (
+        <button type="button" class="choice" data-orbit={i} aria-pressed={i === 4 ? 'true' : 'false'}>
+          <span class="emoji" aria-hidden="true">{orbit.emoji}</span>
+          <span><b>{orbit.name} · <span lang="hi">{orbit.hindi}</span></b><br />{orbit.role}</span>
+          <Icon name="check_circle" size={24} class="check" />
+        </button>
+      ))}
+    </div>
+  </main>
+</Base>
+
+<script>
+  import '../scripts/orbit';
+</script>
+
+<style is:global>
+  .darshan { --ink: #fff; min-height: 100dvh; background: linear-gradient(135deg, #1b1147, #5b2a86, #0f6b7a); color: #fff; }
+  .darshan .page-title { font-size: 24px; }
+  .darshan p { margin: 0; }
+  .lead { text-align: center; }
+  .lead p:first-child { font-size: 18px; }
+  .lead p:nth-child(3) { color: rgb(255 255 255 / 0.7); }
+  .orbit { position: relative; width: 100%; max-width: 360px; aspect-ratio: 1; margin: 16px auto 20px; }
+  .orbit canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #rings { cursor: pointer; }
+  .details { max-width: 600px; margin: auto; }
+  .info { margin-bottom: 16px; padding: 16px; border: 1px solid rgb(255 255 255 / 0.7); border-radius: 20px; background: #211843; }
+  .info h2 { margin: 0 0 8px; font-size: 18px; white-space: pre-wrap; }
+  .choice { display: flex; align-items: center; gap: 12px; width: 100%; margin-top: 10px; padding: 12px; border: 1px solid #fff; border-radius: 16px; background: #211843; font-size: 14px; text-align: left; }
+  .choice b { font-size: 16px; }
+  .choice .emoji { font-size: 26px; }
+  .choice .check { margin-left: auto; visibility: hidden; }
+  .choice[aria-pressed='true'] { background: #332460; box-shadow: inset 0 0 0 1px #fff; }
+  .choice[aria-pressed='true'] .check { visibility: visible; }
+</style>

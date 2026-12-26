@@ -1,0 +1,14 @@
+---
+import Icon from './Icon.astro';
+
+interface Props {
+  class: string;
+  label?: boolean;
+}
+
+const { class: className, label = true } = Astro.props;
+---
+<button type="button" class={className} data-theme-toggle aria-label={label ? undefined : 'Switch theme'}>
+  <span class="when-light"><Icon name="dark_mode" />{label && 'Dark theme'}</span>
+  <span class="when-dark"><Icon name="light_mode" />{label && 'Light theme'}</span>
+</button>

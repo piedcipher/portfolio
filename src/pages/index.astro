@@ -1,0 +1,176 @@
+---
+import '../styles/home.css';
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import ThemeButton from '../components/ThemeButton.astro';
+import { jobs } from '../lib/work';
+
+const nav = [
+  { label: 'Blog', href: '/blog/', icon: 'article' },
+  { label: 'Job Board', href: '/flutter-job-board/', icon: 'work_outline' },
+  { label: 'Flutter Interview Questions', href: 'https://github.com/piedcipher/flutter-interview-questions', icon: 'code', external: true },
+  { label: 'Animals', href: '/animals/', icon: 'pets' },
+  { label: 'Madhyasth Darshan', href: '/madhyasth-darshan/', icon: 'auto_awesome' },
+];
+
+const socials = [
+  [
+    { label: 'GitHub', href: 'https://github.com/piedcipher', icon: 'github' },
+    { label: 'Stack Overflow', href: 'https://stackoverflow.com/users/4593315/tirth-patel', icon: 'stack-overflow' },
+    { label: 'Medium', href: 'https://medium.com/@piedcipher', icon: 'medium' },
+    { label: 'Twitter', href: 'https://x.com/piedcipher', icon: 'x-twitter' },
+    { label: 'LinkedIn', href: 'https://linkedin.com/in/tirth-patel', icon: 'linkedin-in' },
+  ],
+  [
+    { label: 'Speaker Deck', href: 'https://speakerdeck.com/piedcipher', icon: 'speaker-deck' },
+    { label: 'Resume', href: '/assets/assets/Tirth-Patel-Resume.pdf', icon: 'file' },
+    { label: 'Art', icon: 'paintbrush' },
+    { label: 'Unsplash', href: 'https://unsplash.com/@piedcipher', icon: 'unsplash' },
+    { label: 'Photography #TeamPixel', href: 'https://x.com/search?q=from%3Apiedcipher%20%23teampixel&src=typed_query', icon: 'camera-retro' },
+  ],
+];
+
+const art = Object.keys(import.meta.glob('/assets/Art/*'))
+  .map((path) => `/assets/assets/Art/${path.split('/').pop()}`)
+  .sort();
+
+const tools = [
+  { tool: 'pen', label: 'Pen', icon: 'edit' },
+  { tool: 'brush', label: 'Brush', icon: 'brush' },
+  { tool: 'eraser', label: 'Eraser', icon: 'cleaning_services' },
+];
+---
+<Base
+  title="Tirth Patel | Software Engineer, Photographer & Artist"
+  description="Portfolio of Tirth Patel, a software engineer, Flutter developer, photographer, and artist. Explore selected work, photography, and writing."
+  structuredData={{
+    '@context': 'https://schema.org',
+    '@type': 'Person',
+    name: 'Tirth Patel',
+    url: 'https://tirth.today/',
+    jobTitle: 'Software Engineer',
+    sameAs: socials.flat().filter((s) => s.href?.startsWith('https') && !s.href.includes('search')).map((s) => s.href),
+  }}
+>
+  <noscript><style is:inline>.book { height: auto; overflow: visible; } .sheet { position: relative; visibility: visible; min-height: 100vh; } .next { display: none; }</style></noscript>
+
+  <main class="book">
+    <section class="sheet notebook active" aria-label="Home">
+      <nav class="top-nav" aria-label="Main">
+        <ThemeButton class="button" />
+        {nav.map((item) => (
+          <a class="button" href={item.href} target={item.external ? '_blank' : undefined} rel={item.external ? 'noopener' : undefined}>
+            {item.external && <Icon name="open_in_new" />}{item.label}
+          </a>
+        ))}
+        <button type="button" class="button filled" data-open="contact"><Icon name="mail" />Contact Me</button>
+      </nav>
+      <div class="top-nav-mobile">
+        <button type="button" class="icon-button" data-open="drawer" aria-label="Open menu"><Icon name="menu" size={24} /></button>
+        <ThemeButton class="icon-button" label={false} />
+      </div>
+
+      <div class="pencil" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+
+      <div class="intro">
+        <h1 class="dotted">Tirth Patel</h1>
+        <p class="tagline">Engineer, Photographer, Artist</p>
+        {socials.map((row) => (
+          <div class="socials">
+            {row.map(({ label, href, icon }) =>
+              href ? (
+                <a class="icon-button" href={href} aria-label={label} title={label}><Icon name={icon} size={24} /></a>
+              ) : (
+                <button type="button" class="icon-button" data-open="art-video" aria-label={label} title={label}><Icon name={icon} size={24} /></button>
+              ),
+            )}
+          </div>
+        ))}
+      </div>
+      <button type="button" class="next" title="Page can be swiped as well">Next Page</button>
+    </section>
+
+    <section class="sheet notebook" aria-label="Work Experience">
+      <div class="scroll">
+        <h2 class="dotted">Work Experience</h2>
+        {jobs.map((job) => (
+          <article class="note">
+            <h3>{job.role}</h3>
+            <p class="company">
+              {job.logo && <img src={job.logo} alt="" width="24" height="24" loading="lazy" />}
+              {job.url ? <a href={job.url}>{job.company}</a> : <b>{job.company}</b>}
+              <span>• {job.duration}</span>
+            </p>
+            <p>{job.description}</p>
+            {job.projects && (
+              <>
+                <h4>Projects</h4>
+                <p class="projects">{job.projects.map((project) => <a href={project.url}>{project.name}</a>)}</p>
+              </>
+            )}
+          </article>
+        ))}
+      </div>
+      <button type="button" class="next" title="Page can be swiped as well">Next Page</button>
+    </section>
+
+    <section class="sheet notebook" aria-label="Art with Flutter">
+      <div class="column">
+        <h2 class="dotted">Art w Flutter</h2>
+        <div class="cards" data-art={JSON.stringify(art)}><img src={art[0]} alt="Artwork made with Flutter" loading="lazy" draggable="false" /></div>
+      </div>
+      <button type="button" class="next" title="Page can be swiped as well">Next Page</button>
+    </section>
+
+    <section class="sheet cinema" aria-label="Art video">
+      <video src="/assets/assets/art.mp4" preload="none" playsinline controls hidden></video>
+      <button type="button" class="button filled" id="play-art">Play art video</button>
+    </section>
+
+    <section class="sheet notebook" aria-label="Rough">
+      <div class="column rough">
+        <h2 class="dotted">Rough</h2>
+        <canvas id="sketch" aria-label="Drawing area"></canvas>
+        <div class="tools">
+          <button type="button" class="icon-button" id="undo" aria-label="Undo" title="Undo" disabled><Icon name="undo" size={24} /></button>
+          <button type="button" class="icon-button" id="redo" aria-label="Redo" title="Redo" disabled><Icon name="redo" size={24} /></button>
+          <button type="button" class="icon-button" id="clear" aria-label="Clear" title="Clear" disabled><Icon name="delete" size={24} /></button>
+          {tools.map(({ tool, label, icon }) => (
+            <button type="button" class="icon-button" data-tool={tool} aria-pressed={tool === 'pen' ? 'true' : 'false'} aria-label={label} title={label}><Icon name={icon} size={24} /></button>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <div class="fold" hidden></div>
+  </main>
+
+  <dialog id="drawer" aria-label="Menu">
+    <header><strong>Tirth Patel</strong><small>Engineer, Photographer, Artist</small></header>
+    <ThemeButton class="drawer-item" />
+    <hr />
+    {nav.map((item) => (
+      <a class="drawer-item" href={item.href} target={item.external ? '_blank' : undefined} rel={item.external ? 'noopener' : undefined}><Icon name={item.icon} size={24} />{item.label}</a>
+    ))}
+    <hr />
+    <button type="button" class="drawer-item" data-open="contact"><Icon name="mail" size={24} />Contact Me</button>
+  </dialog>
+
+  <dialog id="contact" aria-labelledby="contact-title">
+    <h2 id="contact-title">Contact Me</h2>
+    <p>Open your email app to send us a message.</p>
+    <form method="dialog">
+      <button class="button">Close</button>
+      <a class="button filled" href="mailto:piedcipher.dev@gmail.com"><Icon name="mail" />Send email</a>
+    </form>
+  </dialog>
+
+  <dialog id="art-video" aria-label="Art video">
+    <form method="dialog"><button class="icon-button" aria-label="Close"><Icon name="close" size={24} /></button></form>
+    <video src="/assets/assets/art.mp4" preload="none" playsinline controls></video>
+  </dialog>
+</Base>
+
+<script>
+  import '../scripts/home';
+</script>

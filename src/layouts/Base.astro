@@ -1,0 +1,75 @@
+---
+import '@fontsource/pangolin/latin-400.css';
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description: string;
+  type?: 'website' | 'article';
+  noindex?: boolean;
+  structuredData?: object;
+}
+
+const { title, description, type = 'website', noindex = false, structuredData } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const image = new URL('/icon-512.png', Astro.site).href;
+const jsonLd = structuredData && JSON.stringify(structuredData).replace(/</g, '\\u003c');
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="robots" content={noindex ? 'noindex, follow' : 'index, follow'} />
+    <meta name="theme-color" content="#F3EEFB" />
+    {!noindex && <link rel="canonical" href={canonical} />}
+    <meta property="og:type" content={type} />
+    <meta property="og:site_name" content="Tirth Patel" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={image} />
+    <meta name="twitter:card" content="summary" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.json" />
+    {jsonLd && <script is:inline type="application/ld+json" set:html={jsonLd} />}
+    <script is:inline>
+      // Links shared from the old Flutter site: /#/blog/26-triage, /#/blog?tag=Life
+      const followOldLink = () => {
+        const old = /^#\/(blog|animals|flutter-job-board|madhyasth-darshan|dfa)(\/[\w%.-]+)?\/?(\?.*)?$/.exec(location.hash);
+        if (old) location.replace(`/${old[1]}${old[2] ?? ''}/${old[3] ?? ''}`);
+      };
+      followOldLink();
+      addEventListener('hashchange', followOldLink);
+
+      const applyTheme = (theme) => {
+        document.documentElement.dataset.theme = theme;
+        document.querySelector('meta[name=theme-color]').content = theme === 'dark' ? '#171923' : '#F3EEFB';
+      };
+      let savedTheme = 'light';
+      try { savedTheme = localStorage.getItem('theme') === 'dark' ? 'dark' : 'light'; } catch {}
+      applyTheme(savedTheme);
+    </script>
+  </head>
+  <body>
+    <slot />
+    <div id="toast" role="status"></div>
+    <script>
+      import { toast } from '../scripts/toast';
+
+      document.querySelectorAll<HTMLElement>('[data-copy]').forEach((button) =>
+        button.addEventListener('click', async () => {
+          try {
+            await navigator.clipboard.writeText(button.dataset.copy!);
+            toast(button.dataset.copied ?? 'Link copied to clipboard.');
+          } catch {
+            toast('Could not copy the link.');
+          }
+        }),
+      );
+    </script>
+  </body>
+</html>

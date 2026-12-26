@@ -1,0 +1,49 @@
+---
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import { formatDate, normalizeTag, posts } from '../../lib/posts';
+---
+<Base title="Blog | Tirth Patel" description="Writing by Tirth Patel on software, Flutter, life, food and travel.">
+  <main class="page">
+    <PageHeader title="Blog" back="/" />
+    <p id="filter" hidden>
+      Filtering by: <span class="chip" id="filter-tag"></span> <a href="/blog/">Clear</a>
+    </p>
+    <ul class="post-list">
+      {posts.map((post) => (
+        <li data-tags={JSON.stringify(post.tags.map(normalizeTag))}>
+          <a href={`/blog/${post.slug}/`}>
+            <span>
+              <strong>{post.title}</strong>
+              <small>{formatDate(post.date)}  •  {post.readTime} min read</small>
+            </span>
+            <Icon name="chevron_right" size={24} />
+          </a>
+        </li>
+      ))}
+    </ul>
+    <p id="no-posts" hidden>No posts found for this tag.</p>
+  </main>
+</Base>
+
+<script>
+  // Must match normalizeTag in lib/posts.ts
+  const tag = (new URLSearchParams(location.search).get('tag') ?? '')
+    .replace(/[^a-zA-Z0-9 _-]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 64)
+    .toLowerCase();
+
+  if (tag) {
+    let visible = 0;
+    document.querySelectorAll<HTMLElement>('[data-tags]').forEach((item) => {
+      item.hidden = !JSON.parse(item.dataset.tags!).includes(tag);
+      if (!item.hidden) visible++;
+    });
+    document.getElementById('filter-tag')!.textContent = tag;
+    document.getElementById('filter')!.hidden = false;
+    document.getElementById('no-posts')!.hidden = visible > 0;
+  }
+</script>
