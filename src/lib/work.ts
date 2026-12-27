@@ -5,9 +5,7 @@ export interface Job {
   description: string;
   url?: string;
   logo?: string;
-  /** Heading above the links, when they are not projects. */
-  linksTitle?: string;
-  links?: { name: string; url: string }[];
+  links?: { title: string; items: { name: string; url: string }[] }[];
 }
 
 const codemagic = {
@@ -24,9 +22,14 @@ export const jobs: Job[] = [
     description:
       "As a self-employed developer, built websites for a PTFE manufacturer and my sisters' bakery and crochet businesses. I also set up a blog for my own site, contributed to the open-source Flutter SDK, and added Gujarati translations to ente.io. I took a short break during this period and traveled to Hyderabad and Goa.",
     links: [
-      { name: 'Teclon Polymer', url: 'https://teclon-polymer.piedcipher-dev.workers.dev/' },
-      { name: 'S Delights', url: 'https://s-delights.netlify.app/' },
-      { name: 'Rachana Crocheting', url: 'https://rachana-crocheting.netlify.app/' },
+      {
+        title: 'Projects',
+        items: [
+          { name: 'Teclon Polymer', url: 'https://teclon-polymer.piedcipher-dev.workers.dev/' },
+          { name: 'S Delights', url: 'https://s-delights.netlify.app/' },
+          { name: 'Rachana Crocheting', url: 'https://rachana-crocheting.netlify.app/' },
+        ],
+      },
     ],
   },
   {
@@ -42,19 +45,23 @@ export const jobs: Job[] = [
     duration: 'May 2025 - Jan 2026',
     description:
       "Worked with Google's Flutter team on frontline triage, as the first line of review for Flutter bug reports. Triaged around 1,400 issues in flutter/flutter: reproducing bugs, bisecting regressions, spotting duplicates and getting engineers the details they need. Also had 14 pull requests merged across the SDK, packages and docs during the role, part of 100+ merged since 2021.",
-    linksTitle: 'On GitHub',
     links: [
       {
-        name: 'Issues triaged',
-        url: 'https://github.com/flutter/flutter/issues?q=is%3Aissue+commenter%3Atirth-patel-nc',
-      },
-      {
-        name: 'Merged PRs (piedcipher)',
-        url: 'https://github.com/search?q=org%3Aflutter+is%3Apr+is%3Amerged+author%3Apiedcipher&type=pullrequests',
-      },
-      {
-        name: 'Merged PRs (tirth-patel-nc)',
-        url: 'https://github.com/search?q=org%3Aflutter+is%3Apr+is%3Amerged+author%3Atirth-patel-nc&type=pullrequests',
+        title: 'On GitHub',
+        items: [
+          {
+            name: 'Issues triaged',
+            url: 'https://github.com/flutter/flutter/issues?q=is%3Aissue+commenter%3Atirth-patel-nc',
+          },
+          {
+            name: 'Merged PRs (piedcipher)',
+            url: 'https://github.com/search?q=org%3Aflutter+is%3Apr+is%3Amerged+author%3Apiedcipher&type=pullrequests',
+          },
+          {
+            name: 'Merged PRs (tirth-patel-nc)',
+            url: 'https://github.com/search?q=org%3Aflutter+is%3Apr+is%3Amerged+author%3Atirth-patel-nc&type=pullrequests',
+          },
+        ],
       },
     ],
   },
@@ -90,6 +97,26 @@ export const jobs: Job[] = [
     url: 'https://aubergine.co',
     description:
       'Started my career developing a super app with integrated voice assistance features. Collaborated closely with cross-functional teams and wrote technical blogs to share learnings and promote company engineering culture.',
+    links: [
+      {
+        title: 'Blogs',
+        items: [
+          { name: 'Holden: a certificate generator', url: 'https://www.aubergine.co/insights/introducing-holden-a-certificate-generator-app-using-flutter' },
+          { name: 'Platypus: code screenshots on mobile', url: 'https://www.aubergine.co/insights/introducing-platypus-creating-code-screenshots-made-easy-on-mobile' },
+          { name: 'Flutter Slider + Emojis', url: 'https://www.aubergine.co/insights/flutter-slider-emojis' },
+          { name: 'On Medium', url: 'https://medium.com/@tirth_aubergine' },
+        ],
+      },
+      {
+        title: 'Open source',
+        items: [
+          { name: 'Platypus', url: 'https://github.com/AubergineDevelopers/Platypus' },
+          { name: 'Holden', url: 'https://github.com/AubergineDevelopers/Holden' },
+          { name: 'Slidermoji', url: 'https://github.com/AubergineDevelopers/Slidermoji' },
+          { name: 'Mockstar', url: 'https://github.com/AubergineDevelopers/Mockstar' },
+        ],
+      },
+    ],
   },
 ];
 
