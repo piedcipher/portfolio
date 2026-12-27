@@ -81,3 +81,12 @@ test('search covers every post', () => {
   const texts = JSON.parse(read('search.json'));
   for (const slug of slugs) assert.ok(texts[slug]?.length > 10, slug);
 });
+
+test('the home page shows the newest post, and every page is in the menu', () => {
+  const home = read('index.html');
+  const newest = Math.max(...slugs.map((slug) => parseInt(slug)));
+  assert.match(home, new RegExp(`class="stuck post"[^>]*href="/blog/${newest}-`));
+  for (const page of ['index.html', 'now/index.html'])
+    for (const link of ['blog', 'photos', 'pen-fight', 'now', 'animals', 'flutter-job-board', 'madhyasth-darshan'])
+      assert.ok(read(page).split(`href="/${link}/"`).length > 2, `${page} is missing ${link} from the menu or drawer`);
+});

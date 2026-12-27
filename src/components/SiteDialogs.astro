@@ -1,7 +1,7 @@
 ---
 import Icon from './Icon.astro';
 import ThemeButton from './ThemeButton.astro';
-import { nav } from '../lib/nav';
+import { more, nav } from '../lib/nav';
 
 interface Props {
   themeButton?: boolean;
@@ -13,6 +13,10 @@ const { themeButton = true } = Astro.props;
   <a class="drawer-head" href="/"><strong>Tirth Patel</strong><small>Engineer, Photographer, Artist</small></a>
   {themeButton && <><ThemeButton class="drawer-item" /><hr /></>}
   {nav.map((item) => (
+    <a class="drawer-item" href={item.href} target={item.external ? '_blank' : undefined} rel={item.external ? 'noopener' : undefined}><Icon name={item.icon} size={24} />{item.label}</a>
+  ))}
+  <hr />
+  {more.map((item) => (
     <a class="drawer-item" href={item.href} target={item.external ? '_blank' : undefined} rel={item.external ? 'noopener' : undefined}><Icon name={item.icon} size={24} />{item.label}</a>
   ))}
   <hr />

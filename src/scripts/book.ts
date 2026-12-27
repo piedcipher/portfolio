@@ -1,7 +1,7 @@
 const DURATION = 550;
-const NOT_DRAGGABLE = 'a, button, canvas, video, .cards';
+const NOT_DRAGGABLE = 'a, button, summary, canvas, video, .cards';
 // With a mouse, dragging over text selects it instead of turning the page.
-const TEXT = '.note, h1, h2, .tagline';
+const TEXT = '.note, h1, h2, .tagline, .about';
 
 /** A stack of full-screen sheets that turn like notebook pages. */
 export function startBook(book: HTMLElement, onChange: (sheet: HTMLElement) => void) {
@@ -91,7 +91,10 @@ export function startBook(book: HTMLElement, onChange: (sheet: HTMLElement) => v
 
   book.addEventListener('pointerdown', (event) => {
     const target = event.target as HTMLElement;
-    if (turning || drag || event.button !== 0 || target.closest(NOT_DRAGGABLE)) return;
+    if (turning || drag || event.button !== 0 || target.closest('.more')) return;
+    // A finger can start turning the page on a stuck note; a tap still opens it.
+    const swipe = event.pointerType === 'touch' && target.closest('.stuck');
+    if (!swipe && target.closest(NOT_DRAGGABLE)) return;
     if (event.pointerType === 'mouse' && target.closest(TEXT)) return;
     drag = { id: event.pointerId, x: event.clientX, y: event.clientY, step: 0, progress: 0, dx: 0 };
   });
