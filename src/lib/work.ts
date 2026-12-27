@@ -26,7 +26,7 @@ export const jobs: Job[] = [
         title: 'Projects',
         items: [
           { name: 'S Delights', url: 'https://s-delights.netlify.app/' },
-          { name: 'Rachana Crocheting', url: 'https://rachana-crocheting.netlify.app/' },
+          { name: 'Rachna Crocheting', url: 'https://rachana-crocheting.netlify.app/' },
           { name: '079 Club', url: 'https://079club.in/' },
         ],
       },
