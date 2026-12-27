@@ -1,6 +1,6 @@
-import { advance, chooseShot, closest, flick, HALF, isMoving, pointOn, RADIUS, setUp, type Desk, type Pens, type Shot } from '../lib/pen-fight';
+import { advance, chooseShot, closest, flick, HALF, isMoving, pointOn, RADIUS, setUp, type Pens, type Shot } from '../lib/pen-fight';
+import { decode, encode, LINK_DESK as desk, nextPens, rounded, scorer, scoresBefore, STYLES, WIN, type Turn } from '../lib/pen-link';
 
-const WIN = 3;
 const PULL = 42; // how far to pull back for full power
 const EDGE = 9; // space around the desk, where fallen pens are seen dropping
 
@@ -9,7 +9,7 @@ const canvas = find<HTMLCanvasElement>('desk');
 const context = canvas.getContext('2d')!;
 const modes = document.querySelectorAll<HTMLElement>('[data-mode]');
 
-let desk: Desk = { width: 160, height: 96 };
+let tall = false; // on phones the same desk is drawn standing up
 let scale = 1;
 let pens: Pens = setUp(desk);
 let falling = [0, 0]; // 0 on the desk, up to 1 when out of sight
@@ -23,6 +23,10 @@ let pull: { id: number; grip: number } | null = null;
 let timer: ReturnType<typeof setTimeout> | undefined;
 let last = 0;
 let running = false;
+let styles: [number, number] = [0, 0];
+let replay: Turn | null = null; // a friend's shot being shown
+let sending: { before: Pens; shot: Shot } | null = null; // our own shot in a link game
+let me: 0 | 1 = 0; // which pen is ours in a link game
 
 // Sound: a short, dry tap
 let audio: AudioContext | undefined;
@@ -43,9 +47,31 @@ function tap(strength: number, pitch = 1) {
   tone.stop(now + 0.1);
 }
 
+// Remembered between visits. Storage can be blocked, and the game works without it.
+interface Saved {
+  pen: number;
+  streak: Record<string, number>;
+  best: Record<string, number>;
+  /** Link turns already answered or sent from here: the turn opened, then the turn it led to. */
+  turns: [string, string][];
+}
+const saved: Saved = { pen: 0, streak: {}, best: {}, turns: [] };
+try {
+  Object.assign(saved, JSON.parse(localStorage.getItem('pen-fight') ?? '{}'));
+} catch {}
+const save = () => {
+  try {
+    localStorage.setItem('pen-fight', JSON.stringify(saved));
+  } catch {}
+};
+
 // Turns and scores
-const names = () => (mode === 'friend' ? ['Blue', 'Red'] : ['You', 'Computer']);
-const computerPlays = () => mode !== 'friend' && turn === 1;
+const names = () => {
+  if (mode === 'friend') return ['Blue', 'Red'];
+  if (mode === 'link') return me === 0 ? ['You', 'Friend'] : ['Friend', 'You'];
+  return ['You', 'Computer'];
+};
+const computerPlays = () => (mode === 'easy' || mode === 'hard') && turn === 1;
 const say = (text: string) => (find('status').textContent = text);
 
 function showScores() {
@@ -68,6 +94,21 @@ function startTurn() {
   }, 550);
 }
 
+function showStreak() {
+  const streak = saved.streak[mode] ?? 0;
+  const best = saved.best[mode] ?? 0;
+  find('streak').hidden = !best;
+  find('streak').textContent = `Win streak on ${mode}: ${streak} 🔥 Best: ${best}`;
+}
+
+function countGame(won: boolean) {
+  if (mode !== 'easy' && mode !== 'hard') return;
+  saved.streak[mode] = won ? (saved.streak[mode] ?? 0) + 1 : 0;
+  saved.best[mode] = Math.max(saved.best[mode] ?? 0, saved.streak[mode]);
+  save();
+  showStreak();
+}
+
 function startRound() {
   pens = setUp(desk);
   falling = [0, 0];
@@ -78,14 +119,144 @@ function startRound() {
 
 function newGame() {
   clearTimeout(timer);
+  replay = sending = null;
+  me = 0;
   scores = [0, 0];
   starter = 0;
+  styles = [saved.pen, mode === 'link' ? 0 : Math.floor(Math.random() * STYLES)];
+  find('send').hidden = true;
+  if (location.hash.startsWith(LINK)) history.replaceState(null, '', `#${document.body.dataset.emoji!.split(' ')[0]}`);
   showScores();
+  showStreak();
   startRound();
+  if (mode === 'link') say('Take the first shot');
+}
+
+// Playing by link
+const LINK = '#play=';
+
+function setMode(value: string) {
+  mode = value;
+  modes.forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.mode === value)));
+}
+
+/** Shows a turn that was played here, ready to send. */
+function offer(code: string, turn: Turn) {
+  const winner = turn.scores.indexOf(WIN);
+  const url = `${location.origin}${location.pathname}${LINK}${code}`;
+  const text = winner === -1 ? 'Your turn in Pen Fight! 🖊️' : winner === turn.shooter ? 'I won our Pen Fight! 🏆' : 'You won our Pen Fight! 🏆';
+  state = 'over';
+  say(winner === -1 ? "Friend's turn" : winner === me ? 'You win! 🏆' : 'Friend wins! 🏆');
+  find('send-text').textContent =
+    winner === -1 ? 'Shot taken. Send this link to your friend so they can play theirs.' : 'Game over. Send the link so your friend can see how it ended.';
+  find('copy-turn').dataset.copy = `${text} ${url}`;
+  find<HTMLAnchorElement>('whatsapp').href = `https://wa.me/?text=${encodeURIComponent(`${text} ${url}`)}`;
+  find('share').hidden = !navigator.share;
+  find('share').onclick = () => void navigator.share({ text, url }).catch(() => {});
+  find('send').hidden = false;
+}
+
+function finishOwnShot({ before, shot }: { before: Pens; shot: Shot }) {
+  const winner = scorer(pens);
+  if (winner !== null) scores[winner]++;
+  const code = encode({ shooter: me, scores: [scores[0], scores[1]], styles, before, shot, after: pens });
+  const opened = location.hash.startsWith(LINK) ? location.hash.slice(LINK.length) : '';
+  saved.turns = [...saved.turns, [opened, code] as [string, string]].slice(-30);
+  save();
+  history.replaceState(null, '', LINK + code);
+  sending = null;
+  showScores();
+  offer(code, decode(code)!);
+  find('send').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+}
+
+function finishReplay(played: Turn) {
+  replay = null;
+  scores = [...played.scores];
+  showScores();
+  const winner = scores.indexOf(WIN);
+  if (winner !== -1) {
+    state = 'over';
+    say(winner === me ? 'You win! 🏆' : 'Friend wins! 🏆');
+    return;
+  }
+  const point = scorer(played.after);
+  if (point !== null) say(point === me ? 'Your point!' : 'Friend scores!');
+  else if (played.after[0].off) say('Both fell! No point.');
+  state = 'waiting';
+  timer = setTimeout(
+    () => {
+      pens = nextPens(played);
+      falling = [0, 0];
+      turn = me;
+      styles[me] = saved.pen;
+      startTurn();
+      draw();
+    },
+    played.after.some((pen) => pen.off) ? 1500 : 300,
+  );
+}
+
+/** Opens the turn in the address, if there is one. */
+function openLink(): boolean {
+  if (!location.hash.startsWith(LINK)) return false;
+  let code = location.hash.slice(LINK.length);
+  let played = decode(code);
+  clearTimeout(timer);
+  setMode('link');
+  if (!played) {
+    newGame();
+    say('That link is broken. New game!');
+    return true;
+  }
+  // Already answered here: show that shot again instead of allowing a second try.
+  const answer = saved.turns.find(([opened]) => opened === code)?.[1];
+  const answered = answer && decode(answer);
+  if (answered) {
+    [code, played] = [answer, answered];
+    history.replaceState(null, '', LINK + code);
+  }
+  const mine = saved.turns.some(([, sent]) => sent === code);
+  me = mine ? played.shooter : played.shooter === 0 ? 1 : 0;
+  aim = pull = sending = replay = null;
+  styles = [...played.styles];
+  find('send').hidden = true;
+  showStreak();
+  if (mine) {
+    pens = played.after;
+    falling = pens.map((pen) => Number(pen.off));
+    scores = [...played.scores];
+    turn = me;
+    offer(code, played);
+  } else {
+    const shown = played;
+    pens = [{ ...shown.before[0] }, { ...shown.before[1] }];
+    falling = [0, 0];
+    scores = scoresBefore(shown);
+    turn = shown.shooter;
+    state = 'waiting';
+    say("Your friend's shot…");
+    canvas.scrollIntoView({ block: 'end' });
+    timer = setTimeout(() => {
+      state = 'aim';
+      aim = shown.shot;
+      replay = shown;
+      draw();
+      timer = setTimeout(() => shoot(shown.shot), 700);
+    }, 900);
+  }
+  showScores();
+  draw();
+  return true;
 }
 
 function shoot(shot: Shot) {
   aim = pull = null;
+  if (mode === 'link' && !replay) {
+    const exact = rounded(pens, shot);
+    ({ pens, shot } = exact);
+    sending = { before: [{ ...pens[0] }, { ...pens[1] }], shot };
+  }
   flick(pens[turn], shot);
   tap(60, 0.7);
   state = 'moving';
@@ -94,6 +265,12 @@ function shoot(shot: Shot) {
 }
 
 function settle() {
+  if (sending) return finishOwnShot(sending);
+  if (replay) {
+    pens = [{ ...replay.after[0] }, { ...replay.after[1] }];
+    falling = pens.map((pen) => Number(pen.off));
+    return finishReplay(replay);
+  }
   const [a, b] = pens;
   if (!a.off && !b.off) {
     turn = turn === 0 ? 1 : 0;
@@ -108,6 +285,7 @@ function settle() {
     const name = names()[winner];
     if (scores[winner] === WIN) {
       state = 'over';
+      countGame(winner === 0);
       return say(name === 'You' ? 'You win! 🏆' : `${name} wins! 🏆`);
     }
     say(name === 'You' ? 'Your point!' : `${name} scores!`);
@@ -154,7 +332,7 @@ const COLORS = [
 ];
 
 function drawDesk() {
-  const { width, height } = desk;
+  const [width, height] = tall ? [desk.height, desk.width] : [desk.width, desk.height];
   context.fillStyle = '#5b3a24';
   context.fillRect(-EDGE, -EDGE, width + EDGE * 2, height + EDGE * 2);
   context.fillStyle = 'rgb(0 0 0 / 0.35)';
@@ -194,18 +372,51 @@ function drawPen(index: number) {
     context.roundRect(x, y, w, h, r);
     context.fill();
   };
+  const tip = (color: string, from: number, half: number, to = HALF) => {
+    context.fillStyle = color;
+    context.beginPath();
+    context.moveTo(from, -half);
+    context.lineTo(to, 0);
+    context.lineTo(from, half);
+    context.fill();
+  };
   part('rgb(0 0 0 / 0.28)', -HALF + 0.6, -RADIUS + 1.4, HALF * 2, RADIUS * 2, 1.5);
-  context.fillStyle = '#c9ccd3';
-  context.beginPath();
-  context.moveTo(HALF - 5, -1.6);
-  context.lineTo(HALF, 0);
-  context.lineTo(HALF - 5, 1.6);
-  context.fill();
-  part(body, -HALF + 1, -RADIUS, HALF * 2 - 6, RADIUS * 2, 0.8);
-  part(ink, HALF - 11, -RADIUS, 6, RADIUS * 2, 0.6);
-  part(ink, -HALF, -RADIUS - 0.2, 15, RADIUS * 2 + 0.4, 1);
-  part('rgb(255 255 255 / 0.55)', -HALF + 2, -0.6, 11.5, 1.2, 0.6);
-  part('rgb(255 255 255 / 0.7)', -HALF + 15.5, -RADIUS + 0.7, 13, 0.7, 0.3);
+  if (styles[index] === 1) {
+    // Gel pen: clear barrel with the refill showing
+    tip('#c9ccd3', HALF - 5, 1.5);
+    part('#e9eef6', -HALF + 1, -RADIUS, HALF * 2 - 6, RADIUS * 2, 0.8);
+    part(ink, -HALF + 13, -0.8, HALF * 2 - 19, 1.6, 0.6);
+    part(ink, HALF - 14, -RADIUS - 0.2, 9, RADIUS * 2 + 0.4, 0.8);
+    part(ink, -HALF, -RADIUS, 4, RADIUS * 2, 1);
+    part(ink, -HALF + 3, -RADIUS - 0.7, 12, 1.3, 0.5);
+    part('rgb(255 255 255 / 0.8)', -HALF + 5, 0.9, 20, 0.6, 0.3);
+  } else if (styles[index] === 2) {
+    // Fountain pen: dark lacquer, gold rings and nib
+    tip('#d9a833', HALF - 8, 1.7);
+    part('#5b4210', HALF - 6, -0.15, 5, 0.3);
+    part('#20222b', HALF - 13, -1.9, 6, 3.8, 0.5);
+    part(ink, -HALF, -RADIUS - 0.1, HALF * 2 - 12, RADIUS * 2 + 0.2, 1.8);
+    part('#e3b745', -HALF + 16, -RADIUS - 0.2, 1.6, RADIUS * 2 + 0.4);
+    part('#e3b745', HALF - 13.5, -RADIUS, 1.1, RADIUS * 2);
+    part('#e3b745', -HALF + 2, -0.5, 13, 1, 0.5);
+    part('rgb(255 255 255 / 0.35)', -HALF + 18.5, -RADIUS + 0.8, 7, 0.7, 0.3);
+  } else if (styles[index] === 3) {
+    // The striped pencil from the home page
+    tip('#d08a63', HALF - 8, RADIUS);
+    tip('#141519', HALF - 2.6, 0.8);
+    part('#141519', -HALF, -RADIUS, HALF * 2 - 8, RADIUS * 2, 0.5);
+    part(ink, -HALF + 6, -1.6, HALF * 2 - 14, 0.9);
+    part(ink, -HALF + 6, 0.7, HALF * 2 - 14, 0.9);
+    part('#fff', -HALF + 4.6, -RADIUS, 1.4, RADIUS * 2);
+    part(ink, -HALF, -RADIUS, 4.6, RADIUS * 2, 0.8);
+  } else {
+    tip('#c9ccd3', HALF - 5, 1.6);
+    part(body, -HALF + 1, -RADIUS, HALF * 2 - 6, RADIUS * 2, 0.8);
+    part(ink, HALF - 11, -RADIUS, 6, RADIUS * 2, 0.6);
+    part(ink, -HALF, -RADIUS - 0.2, 15, RADIUS * 2 + 0.4, 1);
+    part('rgb(255 255 255 / 0.55)', -HALF + 2, -0.6, 11.5, 1.2, 0.6);
+    part('rgb(255 255 255 / 0.7)', -HALF + 15.5, -RADIUS + 0.7, 13, 0.7, 0.3);
+  }
   context.restore();
 }
 
@@ -239,7 +450,8 @@ function drawAim() {
 function draw() {
   context.setTransform(scale, 0, 0, scale, EDGE * scale, EDGE * scale);
   drawDesk();
-  if (state === 'aim' && !computerPlays()) {
+  if (tall) context.setTransform(0, -scale, scale, 0, EDGE * scale, (desk.width + EDGE) * scale);
+  if (state === 'aim' && !computerPlays() && !replay) {
     context.save();
     context.translate(pens[turn].x, pens[turn].y);
     context.rotate(pens[turn].angle);
@@ -256,28 +468,27 @@ function draw() {
 }
 
 function resize() {
-  const tall = canvas.clientWidth < 560;
-  const next = tall ? { width: 96, height: 160 } : { width: 160, height: 96 };
-  const turned = next.width !== desk.width;
-  desk = next;
-  canvas.style.aspectRatio = `${desk.width + EDGE * 2} / ${desk.height + EDGE * 2}`;
+  tall = canvas.clientWidth < 560;
+  const [width, height] = tall ? [desk.height, desk.width] : [desk.width, desk.height];
+  canvas.style.aspectRatio = `${width + EDGE * 2} / ${height + EDGE * 2}`;
   const ratio = Math.min(devicePixelRatio || 1, 3);
   canvas.width = Math.round(canvas.clientWidth * ratio);
   canvas.height = Math.round(canvas.clientHeight * ratio);
-  scale = canvas.width / (desk.width + EDGE * 2);
-  if (turned) newGame(); // the desk changed shape, so the pens need new places
-  else draw();
+  scale = canvas.width / (width + EDGE * 2);
+  draw();
 }
 
 // Pulling back with a finger or mouse
 const toDesk = (event: PointerEvent) => {
   const box = canvas.getBoundingClientRect();
-  const unit = (desk.width + EDGE * 2) / box.width;
-  return { x: (event.clientX - box.left) * unit - EDGE, y: (event.clientY - box.top) * unit - EDGE };
+  const unit = ((tall ? desk.height : desk.width) + EDGE * 2) / box.width;
+  const x = (event.clientX - box.left) * unit - EDGE;
+  const y = (event.clientY - box.top) * unit - EDGE;
+  return tall ? { x: desk.width - y, y: x } : { x, y };
 };
 
 canvas.addEventListener('pointerdown', (event) => {
-  if (state !== 'aim' || computerPlays() || pull || event.button !== 0) return;
+  if (state !== 'aim' || computerPlays() || replay || pull || event.button !== 0) return;
   const { x, y } = toDesk(event);
   const { t, distance } = closest(pens[turn], x, y);
   if (distance > (event.pointerType === 'mouse' ? 7 : 13)) return;
@@ -307,7 +518,7 @@ canvas.addEventListener('pointercancel', () => {
 });
 
 canvas.addEventListener('keydown', (event) => {
-  if (state !== 'aim' || computerPlays() || pull) return;
+  if (state !== 'aim' || computerPlays() || replay || pull) return;
   const keys = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Enter', ' '];
   if (!keys.includes(event.key)) return;
   event.preventDefault();
@@ -325,9 +536,19 @@ canvas.addEventListener('keydown', (event) => {
 // Buttons
 modes.forEach((button) =>
   button.addEventListener('click', () => {
-    mode = button.dataset.mode!;
-    modes.forEach((other) => other.setAttribute('aria-pressed', String(other === button)));
+    setMode(button.dataset.mode!);
     newGame();
+  }),
+);
+const penButtons = document.querySelectorAll<HTMLElement>('[data-pen]');
+const showPen = () => penButtons.forEach((button) => button.setAttribute('aria-pressed', String(Number(button.dataset.pen) === saved.pen)));
+penButtons.forEach((button) =>
+  button.addEventListener('click', () => {
+    saved.pen = Number(button.dataset.pen);
+    save();
+    showPen();
+    if (find('send').hidden) styles[mode === 'link' ? me : 0] = saved.pen; // a sent turn keeps its pen
+    draw();
   }),
 );
 find('restart').addEventListener('click', newGame);
@@ -338,5 +559,7 @@ find('sound').addEventListener('click', () => {
 
 new ResizeObserver(resize).observe(canvas.parentElement!);
 void document.fonts?.ready.then(draw);
+addEventListener('hashchange', openLink);
+showPen();
 resize();
-newGame();
+if (!openLink()) newGame();

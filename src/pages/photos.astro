@@ -1,0 +1,51 @@
+---
+import type { ImageMetadata } from 'astro';
+import { getImage, Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Lightbox from '../components/Lightbox.astro';
+import { photos } from '../lib/photos';
+
+const files = import.meta.glob<ImageMetadata>('/assets/blogs_assets/*.{jpg,jpeg,png}', { import: 'default', eager: true });
+const items = await Promise.all(
+  photos.map(async ({ file, caption, post }) => {
+    const photo = files[`/assets/blogs_assets/${file}`];
+    if (!photo) throw new Error(`Photo not found in assets/blogs_assets: ${file}`);
+    const { src } = await getImage({ src: photo, width: Math.min(1600, photo.width), format: 'webp' });
+    return { photo, caption, post, src };
+  }),
+);
+const cover = await getImage({ src: items[0].photo, width: 1200, height: 630, fit: 'cover', format: 'jpg' });
+---
+<Base
+  title="Photos | Tirth Patel"
+  emoji="📷 📸"
+  description="Photos by Tirth Patel from Ahmedabad, Goa, Indore and other trips: riversides, old monuments, painted arches and one cycle."
+  image={{ src: cover.src, width: 1200, height: 630, alt: items[0].caption }}
+>
+  <main class="page wide">
+    <h1 class="page-title">Photos</h1>
+    <p class="lead">Places I've been. More on <a href="https://unsplash.com/@piedcipher">Unsplash</a> and <a href="https://x.com/search?q=from%3Apiedcipher%20%23teampixel&src=typed_query">#TeamPixel</a>.</p>
+    <ul class="photos">
+      {items.map(({ photo, caption, post, src }, i) => (
+        <li>
+          <a href={src} data-lightbox={caption} aria-label={`View photo: ${caption}`}>
+            <Image src={photo} alt={caption} width={Math.min(photo.width, 760)} loading={i < 4 ? 'eager' : 'lazy'} />
+          </a>
+          <p><span>{caption}</span> <a href={`/blog/${post}/`} aria-label={`Read the post with ${caption}`}>Post</a></p>
+        </li>
+      ))}
+    </ul>
+  </main>
+  <Lightbox />
+</Base>
+
+<style>
+  .photos { columns: 1; column-gap: 18px; margin: 0; padding: 0; list-style: none; }
+  @media (min-width: 440px) { .photos { columns: 2; } }
+  @media (min-width: 900px) { .photos { columns: 3; } }
+  /* Each photo is a print stuck in the notebook. */
+  li { margin-bottom: 18px; padding: 10px 10px 0; break-inside: avoid; border-radius: 6px; background: var(--card); box-shadow: 0 2px 8px rgb(0 0 0 / 0.18); }
+  li > a { display: block; cursor: zoom-in; }
+  img { display: block; width: 100%; height: auto; border-radius: 3px; background: var(--placeholder); }
+  li p { display: flex; justify-content: space-between; gap: 10px; margin: 0; padding: 10px 4px 12px; }
+</style>

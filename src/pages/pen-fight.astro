@@ -6,11 +6,13 @@ const modes = [
   { value: 'easy', label: 'Easy' },
   { value: 'hard', label: 'Hard' },
   { value: 'friend', label: '2 players' },
+  { value: 'link', label: 'By link' },
 ];
+const pens = ['Ball', 'Gel', 'Fountain', 'Pencil'];
 ---
 <Base
   title="Pen Fight | Tirth Patel" emoji="🖊️___🖍️ _🖊️__🖍️ __🖊️_🖍️ ___🖊️🖍️ ___💥🖍️ ___🖊️_🖍️ ___🖊️__💨"
-  description="Play pen fight in your browser, the classic Indian school desk game. Flick your pen and knock the other one off the desk, against the computer or a friend."
+  description="Play pen fight in your browser, the classic Indian school desk game. Flick your pen and knock the other one off the desk, against the computer, a friend beside you, or a friend far away by sending a link."
   structuredData={{
     '@context': 'https://schema.org',
     '@type': 'VideoGame',
@@ -41,6 +43,11 @@ const modes = [
       <button type="button" class="button" id="restart">Restart</button>
     </div>
 
+    <div class="pens" role="group" aria-label="Your pen">
+      <span>Your pen</span>
+      {pens.map((name, i) => <button type="button" class="chip" data-pen={i} aria-pressed={i === 0 ? 'true' : 'false'}>{name}</button>)}
+    </div>
+
     <div class="score">
       <span class="blue"><b id="name-0">You</b> <output id="score-0">0</output></span>
       <span id="status" role="status"></span>
@@ -49,7 +56,17 @@ const modes = [
 
     <canvas id="desk" tabindex="0" role="application" aria-label="Desk with two pens. Left and right arrows aim, up and down set the power, Enter flicks." aria-describedby="help"></canvas>
 
-    <p id="help"><b>How to play:</b> press on your pen, pull back, and let go. Pull further for more power. Hit near an end to make it spin. If both pens fall, nobody scores. On a keyboard, aim with ← →, set power with ↑ ↓, and flick with Enter.</p>
+    <div id="send" hidden>
+      <p id="send-text"></p>
+      <div class="send-buttons">
+        <button type="button" class="button filled" id="share"><Icon name="share" />Send to friend</button>
+        <a class="button" id="whatsapp" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+        <button type="button" class="button" id="copy-turn" data-copy="" data-copied="Link copied. Send it to your friend."><Icon name="content_copy" />Copy link</button>
+      </div>
+    </div>
+    <p id="streak" hidden></p>
+
+    <p id="help"><b>How to play:</b> press on your pen, pull back, and let go. Pull further for more power. Hit near an end to make it spin. If both pens fall, nobody scores. <b>By link:</b> take your shot, send the link, and your friend plays the next one. On a keyboard, aim with ← →, set power with ↑ ↓, and flick with Enter.</p>
   </main>
 </Base>
 
@@ -70,9 +87,17 @@ const modes = [
   [data-theme='dark'] .score .blue { color: #8ab4ff; }
   [data-theme='dark'] .score .red { color: #ff8a80; }
   #status { text-align: center; }
+  .pens { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
+  #send { margin-top: 12px; padding: 14px 16px; border: 1.5px solid var(--ink); border-radius: 12px; background: var(--card); }
+  #send p { margin: 0 0 10px; }
+  .send-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+  .send-buttons .button { min-height: 44px; }
+  #streak { margin: 12px 0 0; text-align: center; }
   #desk { display: block; width: 100%; border-radius: 12px; touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; }
   /* The tall desk on phones: small enough to see all of it at once. */
   @media (max-width: 620px) {
+    .bar, .modes, .pens { gap: 6px; }
+    .modes .chip, .pens .chip { padding-inline: 9px; }
     #desk { width: min(100%, calc(75svh * 114 / 178)); margin-inline: auto; }
   }
   #help { margin-top: 14px; padding: 12px 16px; border-radius: 12px; background: var(--card); }

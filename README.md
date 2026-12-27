@@ -24,6 +24,19 @@ images between `<!-- gallery -->` and `<!-- /gallery -->` markers. Store the
 images directly in `assets/blogs_assets/` and use paths such as
 `blogs_assets/photo.jpg` in the Markdown.
 
+Phones save where a photo was taken inside the file. Run this after adding
+photos or videos (videos need `ffmpeg`); the tests fail if any are left:
+
+```bash
+npm run strip-location
+```
+
+## Other pages
+
+- **Photos:** pick files and captions in `src/lib/photos.ts`.
+- **Now:** edit `src/lib/now.ts`, and its date.
+- **Animals:** nicer names go in `src/lib/animals.ts`.
+
 ## Screenshots
 
 | Desktop | Mobile |

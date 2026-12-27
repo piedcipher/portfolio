@@ -7,8 +7,10 @@ export interface NavItem {
 
 export const nav: NavItem[] = [
   { label: 'Blog', href: '/blog/', icon: 'article' },
+  { label: 'Photos', href: '/photos/', icon: 'photo_camera' },
   { label: 'Animals', href: '/animals/', icon: 'pets' },
   { label: 'Pen Fight', href: '/pen-fight/', icon: 'sports_esports' },
+  { label: 'Now', href: '/now/', icon: 'schedule' },
   { label: 'Job Board', href: '/flutter-job-board/', icon: 'work_outline' },
   { label: 'Madhyasth Darshan', href: '/madhyasth-darshan/', icon: 'auto_awesome' },
   {

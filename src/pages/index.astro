@@ -142,6 +142,7 @@ const tools = [
           {tools.map(({ tool, label, icon }) => (
             <button type="button" class="icon-button" data-tool={tool} aria-pressed={tool === 'pen' ? 'true' : 'false'} aria-label={label} title={label}><Icon name={icon} size={24} /></button>
           ))}
+          <button type="button" class="icon-button" id="save" aria-label="Save as image" title="Save as image" disabled><Icon name="download" size={24} /></button>
         </div>
       </div>
     </section>

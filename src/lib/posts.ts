@@ -90,6 +90,19 @@ function describe(body: string, title: string): string {
   return text.length > 160 ? `${text.slice(0, 157).replace(/\s+\S*$/, '')}...` : text;
 }
 
+/** A post without its Markdown, for search. */
+export const plainText = ({ body }: Post) =>
+  body
+    .replace(/^#\s.*$/m, '')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .replace(/https?:\/\/\S+/g, ' ')
+    .replace(/^\s*(?:#+|[-*>]|\d+\.)\s+/gm, '')
+    .replace(/[`*|]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+
 /** Newest first, by the number at the start of the file name. */
 export const posts: Post[] = Object.entries(files)
   .map(([path, raw]) => parse(path, raw))
@@ -197,6 +210,19 @@ export async function renderPost(post: Post): Promise<{ heading: string; html: s
   return heading
     ? { heading: heading[1], html: html.slice(heading[0].length) }
     : { heading: escapeHtml(post.title), html };
+}
+
+/** Posts sharing the most tags with this one. Rare tags count for more than common ones. */
+export function related(post: Post, skip: (Post | undefined)[], limit = 2): Post[] {
+  const uses = (tag: string) => posts.filter((other) => other.tags.some((label) => normalizeTag(label) === tag)).length;
+  const weights = new Map(post.tags.map(normalizeTag).map((tag) => [tag, 1 / uses(tag)]));
+  return posts
+    .filter((other) => other !== post && !skip.includes(other))
+    .map((other) => ({ other, score: other.tags.reduce((sum, tag) => sum + (weights.get(normalizeTag(tag)) ?? 0), 0) }))
+    .filter(({ score }) => score > 0)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, limit)
+    .map(({ other }) => other);
 }
 
 /** Tags used by at least `minimum` posts, most used first. */
