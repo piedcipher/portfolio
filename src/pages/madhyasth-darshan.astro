@@ -1,14 +1,13 @@
 ---
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
-import PageHeader from '../components/PageHeader.astro';
 import { orbits } from '../lib/orbits';
 
 const first = orbits[4];
 ---
-<Base title="Madhyasth Darshan | Tirth Patel" description="An interactive piece of art on the five orbits of jeevan, inspired by Madhyasth Darshan.">
-  <main class="page darshan">
-    <PageHeader title="Madhyasth Darshan" back="/" />
+<Base title="Madhyasth Darshan | Tirth Patel" description="An interactive piece of art on the five orbits of jeevan, inspired by Madhyasth Darshan." themeButton={false} bodyClass="darshan">
+  <main class="page">
+    <h1 class="page-title">Madhyasth Darshan</h1>
     <div class="lead">
       <p>Five orbits of jeevan</p>
       <p>Existence is coexistence.</p>
@@ -38,12 +37,13 @@ const first = orbits[4];
 </script>
 
 <style is:global>
-  .darshan { --ink: #fff; min-height: 100dvh; background: linear-gradient(135deg, #1b1147, #5b2a86, #0f6b7a); color: #fff; }
-  .darshan .page-title { font-size: 24px; }
+  .darshan { --ink: #fff; --paper: #1b1147; --margin: rgb(255 255 255 / 0.25); --text: #fff; min-height: 100dvh; background: linear-gradient(135deg, #1b1147, #5b2a86, #0f6b7a); color: #fff; }
+  .darshan .page-title { text-align: center; }
+  .darshan .site-header { background: rgb(27 17 71 / 0.85); }
   .darshan p { margin: 0; }
-  .lead { text-align: center; }
-  .lead p:first-child { font-size: 18px; }
-  .lead p:nth-child(3) { color: rgb(255 255 255 / 0.7); }
+  .darshan .lead { text-align: center; }
+  .darshan .lead p:first-child { font-size: 18px; }
+  .darshan .lead p:nth-child(3) { color: rgb(255 255 255 / 0.7); }
   .orbit { position: relative; width: 100%; max-width: 360px; aspect-ratio: 1; margin: 16px auto 20px; }
   .orbit canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
   #rings { cursor: pointer; }

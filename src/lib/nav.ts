@@ -1,0 +1,19 @@
+export interface NavItem {
+  label: string;
+  href: string;
+  icon: string;
+  external?: boolean;
+}
+
+export const nav: NavItem[] = [
+  { label: 'Blog', href: '/blog/', icon: 'article' },
+  { label: 'Animals', href: '/animals/', icon: 'pets' },
+  { label: 'Job Board', href: '/flutter-job-board/', icon: 'work_outline' },
+  { label: 'Madhyasth Darshan', href: '/madhyasth-darshan/', icon: 'auto_awesome' },
+  {
+    label: 'Flutter Interview Questions',
+    href: 'https://github.com/piedcipher/flutter-interview-questions',
+    icon: 'code',
+    external: true,
+  },
+];

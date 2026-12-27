@@ -136,18 +136,26 @@ const LOCAL_IMAGE = /^(?:https:\/\/tirth\.today\/assets\/)?(?:assets\/)?blogs_as
 async function imageHtml(href: string, alt: string): Promise<string> {
   const name = LOCAL_IMAGE.exec(href)?.[1];
   const text = escapeHtml(alt);
+  const open = (src: string, img: string) => `<a href="${src}" data-lightbox="${text}">${img}</a>`;
   if (!name) return `<img src="${escapeHtml(href)}" alt="${text}" loading="lazy">`;
 
   // GIFs are served as they are, to keep the animation.
-  if (name.endsWith('.gif')) return `<img src="/assets/assets/blogs_assets/${name}" alt="${text}" loading="lazy">`;
+  if (name.endsWith('.gif')) {
+    const src = `/assets/assets/blogs_assets/${name}`;
+    return open(src, `<img src="${src}" alt="${text}" loading="lazy">`);
+  }
 
   const file = images[`/assets/blogs_assets/${decodeURIComponent(name)}`];
   if (!file) throw new Error(`Image not found in assets/blogs_assets: ${name}`);
   const { src, attributes } = await getImage({ src: file, width: Math.min(1400, file.width), format: 'webp' });
-  return `<img src="${src}" alt="${text}" width="${attributes.width}" height="${attributes.height}" loading="lazy" decoding="async">`;
+  return open(
+    src,
+    `<img src="${src}" alt="${text}" width="${attributes.width}" height="${attributes.height}" loading="lazy" decoding="async">`,
+  );
 }
 
-export async function renderPost(post: Post): Promise<string> {
+/** The post's own `# Heading` is returned apart, so the page can place it above the date and tags. */
+export async function renderPost(post: Post): Promise<{ heading: string; html: string }> {
   const rendered = new Map<object, string>();
   const marked = new Marked({
     async: true,
@@ -161,5 +169,21 @@ export async function renderPost(post: Post): Promise<string> {
     renderer: { image: (token) => rendered.get(token) ?? '' },
   });
   const html = await marked.parse(expandEmbeds(post.body));
-  return /<h1[\s>]/.test(html) ? html : `<h1>${escapeHtml(post.title)}</h1>\n${html}`;
+  const heading = /^\s*<h1[^>]*>([\s\S]*?)<\/h1>/.exec(html);
+  return heading
+    ? { heading: heading[1], html: html.slice(heading[0].length) }
+    : { heading: escapeHtml(post.title), html };
+}
+
+/** Tags used by at least `minimum` posts, most used first. */
+export function popularTags(minimum: number): { tag: string; label: string; count: number }[] {
+  const tags = new Map<string, { label: string; count: number }>();
+  for (const label of posts.flatMap((post) => post.tags)) {
+    const tag = normalizeTag(label);
+    tags.set(tag, { label: tags.get(tag)?.label ?? label, count: (tags.get(tag)?.count ?? 0) + 1 });
+  }
+  return [...tags]
+    .map(([tag, value]) => ({ tag, ...value }))
+    .filter(({ count }) => count >= minimum)
+    .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label));
 }

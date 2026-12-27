@@ -3,15 +3,8 @@ import '../styles/home.css';
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
 import ThemeButton from '../components/ThemeButton.astro';
+import { nav } from '../lib/nav';
 import { jobs } from '../lib/work';
-
-const nav = [
-  { label: 'Blog', href: '/blog/', icon: 'article' },
-  { label: 'Job Board', href: '/flutter-job-board/', icon: 'work_outline' },
-  { label: 'Flutter Interview Questions', href: 'https://github.com/piedcipher/flutter-interview-questions', icon: 'code', external: true },
-  { label: 'Animals', href: '/animals/', icon: 'pets' },
-  { label: 'Madhyasth Darshan', href: '/madhyasth-darshan/', icon: 'auto_awesome' },
-];
 
 const socials = [
   [
@@ -42,6 +35,7 @@ const tools = [
 ---
 <Base
   title="Tirth Patel | Software Engineer, Photographer & Artist"
+  header={false}
   description="Portfolio of Tirth Patel, a software engineer, Flutter developer, photographer, and artist. Explore selected work, photography, and writing."
   structuredData={{
     '@context': 'https://schema.org',
@@ -52,7 +46,7 @@ const tools = [
     sameAs: socials.flat().filter((s) => s.href?.startsWith('https') && !s.href.includes('search')).map((s) => s.href),
   }}
 >
-  <noscript><style is:inline>.book { height: auto; overflow: visible; } .sheet { position: relative; visibility: visible; min-height: 100vh; } .next { display: none; }</style></noscript>
+  <noscript><style is:inline>.book { height: auto; overflow: visible; } .sheet { position: relative; visibility: visible; min-height: 100vh; } .controls { display: none; }</style></noscript>
 
   <main class="book">
     <section class="sheet notebook active" aria-label="Home">
@@ -87,7 +81,6 @@ const tools = [
           </div>
         ))}
       </div>
-      <button type="button" class="next" title="Page can be swiped as well">Next Page</button>
     </section>
 
     <section class="sheet notebook" aria-label="Work Experience">
@@ -111,7 +104,6 @@ const tools = [
           </article>
         ))}
       </div>
-      <button type="button" class="next" title="Page can be swiped as well">Next Page</button>
     </section>
 
     <section class="sheet notebook" aria-label="Art with Flutter">
@@ -119,7 +111,6 @@ const tools = [
         <h2 class="dotted">Art w Flutter</h2>
         <div class="cards" data-art={JSON.stringify(art)}><img src={art[0]} alt="Artwork made with Flutter" loading="lazy" draggable="false" /></div>
       </div>
-      <button type="button" class="next" title="Page can be swiped as well">Next Page</button>
     </section>
 
     <section class="sheet cinema" aria-label="Art video">
@@ -143,27 +134,17 @@ const tools = [
     </section>
 
     <div class="fold" hidden></div>
+
+    <div class="controls">
+      <button type="button" class="turn back" disabled><Icon name="arrow_back" /><span>Back</span></button>
+      <nav class="dots" aria-label="Notebook pages">
+        {['Home', 'Work Experience', 'Art w Flutter', 'Art video', 'Rough'].map((page) => (
+          <button type="button" aria-label={page} title={page}></button>
+        ))}
+      </nav>
+      <button type="button" class="turn next" title="Page can be swiped as well"><span>Next Page</span><Icon name="arrow_forward" /></button>
+    </div>
   </main>
-
-  <dialog id="drawer" aria-label="Menu">
-    <header><strong>Tirth Patel</strong><small>Engineer, Photographer, Artist</small></header>
-    <ThemeButton class="drawer-item" />
-    <hr />
-    {nav.map((item) => (
-      <a class="drawer-item" href={item.href} target={item.external ? '_blank' : undefined} rel={item.external ? 'noopener' : undefined}><Icon name={item.icon} size={24} />{item.label}</a>
-    ))}
-    <hr />
-    <button type="button" class="drawer-item" data-open="contact"><Icon name="mail" size={24} />Contact Me</button>
-  </dialog>
-
-  <dialog id="contact" aria-labelledby="contact-title">
-    <h2 id="contact-title">Contact Me</h2>
-    <p>Open your email app to send us a message.</p>
-    <form method="dialog">
-      <button class="button">Close</button>
-      <a class="button filled" href="mailto:piedcipher.dev@gmail.com"><Icon name="mail" />Send email</a>
-    </form>
-  </dialog>
 
   <dialog id="art-video" aria-label="Art video">
     <form method="dialog"><button class="icon-button" aria-label="Close"><Icon name="close" size={24} /></button></form>
