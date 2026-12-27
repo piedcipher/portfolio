@@ -28,6 +28,7 @@ export const jobs: Job[] = [
           { name: 'Teclon Polymer', url: 'https://teclon-polymer.piedcipher-dev.workers.dev/' },
           { name: 'S Delights', url: 'https://s-delights.netlify.app/' },
           { name: 'Rachana Crocheting', url: 'https://rachana-crocheting.netlify.app/' },
+          { name: '079 Club', url: 'https://079club.in/' },
         ],
       },
     ],
@@ -37,7 +38,21 @@ export const jobs: Job[] = [
     role: 'Developer Support Engineer',
     duration: 'Feb 2026 - Apr 2026',
     description:
-      "Resolved 150+ support issues for developers using Codemagic's CI/CD platform. Reproduced failures, read through logs, and debugged signing, dependency and platform-specific build errors across Flutter, iOS and Android. Wrote troubleshooting docs and passed common pain points on to the product team.",
+      "Resolved 150+ support issues for developers using Codemagic's CI/CD platform. Reproduced failures, read through logs, and debugged signing, dependency and platform-specific build errors across Flutter, iOS and Android. Improved the public Codemagic docs with 7 merged pull requests, and passed common pain points on to the product team.",
+    links: [
+      {
+        title: 'Codemagic docs',
+        items: [
+          { name: 'Build cache troubleshooting', url: 'https://github.com/codemagic-ci-cd/codemagic-docs/pull/3419' },
+          { name: 'Android signing with Gradle and Kotlin', url: 'https://github.com/codemagic-ci-cd/codemagic-docs/pull/3414' },
+          { name: 'Google Play publishing', url: 'https://github.com/codemagic-ci-cd/codemagic-docs/pull/3398' },
+          {
+            name: 'All merged PRs',
+            url: 'https://github.com/codemagic-ci-cd/codemagic-docs/pulls?q=is%3Apr+is%3Amerged+author%3Atirth-patel-nc',
+          },
+        ],
+      },
+    ],
   },
   {
     ...codemagic,
@@ -73,6 +88,15 @@ export const jobs: Job[] = [
     logo: 'https://framerusercontent.com/images/jcac5XGXYqH10hoPF84nFxvGZh4.png',
     description:
       "Built and maintained core features for Multipl (multipl.xyz), a fintech product in the 'Save Now, Buy Later' and spendvesting category. Led campaigns and feature launches that improved user engagement and long-term savings outcomes.",
+    links: [
+      {
+        title: 'Get the app',
+        items: [
+          { name: 'App Store', url: 'https://apps.apple.com/in/app/id1518208782' },
+          { name: 'Google Play', url: 'https://play.google.com/store/apps/details?id=xyz.multipl.multipl' },
+        ],
+      },
+    ],
   },
   {
     role: 'Software Engineer',
