@@ -5,7 +5,9 @@ export interface Job {
   description: string;
   url?: string;
   logo?: string;
-  projects?: { name: string; url: string }[];
+  /** Heading above the links, when they are not projects. */
+  linksTitle?: string;
+  links?: { name: string; url: string }[];
 }
 
 const codemagic = {
@@ -21,7 +23,7 @@ export const jobs: Job[] = [
     duration: 'May 2026 - Present',
     description:
       "As a self-employed developer, built websites for a PTFE manufacturer and my sisters' bakery and crochet businesses. I also set up a blog for my own site, contributed to the open-source Flutter SDK, and added Gujarati translations to ente.io. I took a short break during this period and traveled to Hyderabad and Goa.",
-    projects: [
+    links: [
       { name: 'Teclon Polymer', url: 'https://teclon-polymer.piedcipher-dev.workers.dev/' },
       { name: 'S Delights', url: 'https://s-delights.netlify.app/' },
       { name: 'Rachana Crocheting', url: 'https://rachana-crocheting.netlify.app/' },
@@ -32,14 +34,29 @@ export const jobs: Job[] = [
     role: 'Developer Support Engineer',
     duration: 'Feb 2026 - Apr 2026',
     description:
-      "Supporting developers using Codemagic's CI/CD platform for Flutter and mobile apps by triaging complex build and deployment issues across Mobile Dev pipelines. Reproduce failures, analyze logs, debug environment and configuration problems, and collaborate with engineering to drive product improvements that enhance build reliability and developer experience.",
+      "Resolved 150+ support issues for developers using Codemagic's CI/CD platform. Reproduced failures, read through logs, and debugged signing, dependency and platform-specific build errors across Flutter, iOS and Android. Wrote troubleshooting docs and passed common pain points on to the product team.",
   },
   {
     ...codemagic,
     role: 'Open Source Software Engineer',
     duration: 'May 2025 - Jan 2026',
     description:
-      "Collaborating with the Flutter team as part of Codemagic's Frontline Triage initiative. I triage and bisect issues for the flutter/flutter (SDK) repository, document findings, and occasionally raise PRs to help improve the developer experience.",
+      "Worked with Google's Flutter team on frontline triage, as the first line of review for Flutter bug reports. Triaged around 1,400 issues in flutter/flutter: reproducing bugs, bisecting regressions, spotting duplicates and getting engineers the details they need. Also had 14 pull requests merged across the SDK, packages and docs during the role, part of 100+ merged since 2021.",
+    linksTitle: 'On GitHub',
+    links: [
+      {
+        name: 'Issues triaged',
+        url: 'https://github.com/flutter/flutter/issues?q=is%3Aissue+commenter%3Atirth-patel-nc',
+      },
+      {
+        name: 'Merged PRs (piedcipher)',
+        url: 'https://github.com/search?q=org%3Aflutter+is%3Apr+is%3Amerged+author%3Apiedcipher&type=pullrequests',
+      },
+      {
+        name: 'Merged PRs (tirth-patel-nc)',
+        url: 'https://github.com/search?q=org%3Aflutter+is%3Apr+is%3Amerged+author%3Atirth-patel-nc&type=pullrequests',
+      },
+    ],
   },
   {
     role: 'Software Engineer',
@@ -64,7 +81,7 @@ export const jobs: Job[] = [
     duration: 'Nov 2020 - Aug 2021',
     url: 'https://www.linkedin.com/company/stasis-labs',
     description:
-      'Contributed to an FDA-regulated and HIPPA compliant Remote Patient Monitoring platform. Built a custom Flutter plugin enabling inter-app IPC with native Android apps (via Messenger and ContentProvider), streaming BLE-based vitals data from Stasis medical monitors.',
+      'Contributed to an FDA-regulated and HIPAA compliant Remote Patient Monitoring platform. Built a custom Flutter plugin enabling inter-app IPC with native Android apps (via Messenger and ContentProvider), streaming BLE-based vitals data from Stasis medical monitors.',
   },
   {
     role: 'Software Engineer',
