@@ -34,7 +34,8 @@ npm run strip-location
 ## Other pages
 
 - **Photos:** pick files and captions in `src/lib/photos.ts`.
-- **Now:** edit `src/lib/now.ts`, and its date.
+- **Now:** edit `src/lib/now.ts`, and its date. `openToWork` there controls the home page badge.
+- **Menu:** `src/lib/nav.ts`; the second list goes under More.
 - **Animals:** nicer names go in `src/lib/animals.ts`.
 
 ## Screenshots

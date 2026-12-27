@@ -27,6 +27,22 @@ document.querySelectorAll<HTMLDialogElement>('dialog').forEach((dialog) =>
   }),
 );
 
+// "More" menus close when you click elsewhere, press Escape or tab away
+const moreMenus = document.querySelectorAll<HTMLDetailsElement>('details.more');
+moreMenus.forEach((menu) => {
+  addEventListener('pointerdown', (event) => {
+    if (!menu.contains(event.target as Node)) menu.open = false;
+  });
+  menu.addEventListener('focusout', (event) => {
+    if (event.relatedTarget && !menu.contains(event.relatedTarget as Node)) menu.open = false;
+  });
+  menu.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape' || !menu.open) return;
+    menu.open = false;
+    menu.querySelector('summary')!.focus();
+  });
+});
+
 // Copy buttons
 document.querySelectorAll<HTMLElement>('[data-copy]').forEach((button) =>
   button.addEventListener('click', async () => {

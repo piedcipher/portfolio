@@ -1,5 +1,6 @@
 ---
 import Icon from './Icon.astro';
+import MoreMenu from './MoreMenu.astro';
 import ThemeButton from './ThemeButton.astro';
 import { nav } from '../lib/nav';
 
@@ -13,9 +14,10 @@ const { pathname } = Astro.url;
 <header class="site-header">
   <a class="brand" href="/"><img src="/favicon.svg" alt="" width="32" height="32" />Tirth Patel</a>
   <nav aria-label="Main">
-    {nav.filter((item) => !item.external).map(({ label, href }) => (
+    {nav.map(({ label, href }) => (
       <a href={href} aria-current={pathname === href ? 'page' : pathname.startsWith(href) ? 'true' : undefined}>{label}</a>
     ))}
+    <MoreMenu />
   </nav>
   {themeButton && <ThemeButton class="icon-button" label={false} />}
   <button type="button" class="icon-button menu" data-open="drawer" aria-label="Open menu"><Icon name="menu" size={24} /></button>

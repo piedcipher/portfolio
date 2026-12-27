@@ -1,0 +1,24 @@
+---
+import Icon from './Icon.astro';
+import { more } from '../lib/nav';
+
+interface Props {
+  /** Class for the button that opens the list. */
+  class?: string;
+}
+
+const { pathname } = Astro.url;
+const inside = more.some((item) => !item.external && pathname.startsWith(item.href));
+---
+<details class="more">
+  <summary class={Astro.props.class} aria-current={inside ? 'true' : undefined}>More</summary>
+  <ul>
+    {more.map(({ label, href, icon, external }) => (
+      <li>
+        <a href={href} target={external ? '_blank' : undefined} rel={external ? 'noopener' : undefined} aria-current={pathname === href ? 'page' : undefined}>
+          <Icon name={icon} />{label}{external && <Icon name="open_in_new" size={16} />}
+        </a>
+      </li>
+    ))}
+  </ul>
+</details>

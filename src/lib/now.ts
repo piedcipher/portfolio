@@ -1,3 +1,6 @@
+/** Shows the "Open to work" note on the home page. */
+export const openToWork = true;
+
 /** The Now page. Change the date whenever you change the list. */
 export const updated = '2026-12-27';
 
