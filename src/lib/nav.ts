@@ -8,6 +8,7 @@ export interface NavItem {
 /** Always shown in the menu. */
 export const nav: NavItem[] = [
   { label: 'Blog', href: '/blog/', icon: 'article' },
+  { label: 'Projects', href: '/projects/', icon: 'construction' },
   { label: 'Photos', href: '/photos/', icon: 'photo_camera' },
   { label: 'Pen Fight', href: '/pen-fight/', icon: 'sports_esports' },
   { label: 'Now', href: '/now/', icon: 'schedule' },
