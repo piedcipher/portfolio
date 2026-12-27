@@ -4,7 +4,7 @@ import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
 import ThemeButton from '../components/ThemeButton.astro';
 import { nav } from '../lib/nav';
-import { jobs } from '../lib/work';
+import { jobs, sideProjects } from '../lib/work';
 
 const socials = [
   [
@@ -36,14 +36,20 @@ const tools = [
 <Base
   title="Tirth Patel | Software Engineer, Photographer & Artist"
   header={false}
+  emoji="👋"
   description="Portfolio of Tirth Patel, a software engineer, Flutter developer, photographer, and artist. Explore selected work, photography, and writing."
   structuredData={{
     '@context': 'https://schema.org',
-    '@type': 'Person',
-    name: 'Tirth Patel',
-    url: 'https://tirth.today/',
-    jobTitle: 'Software Engineer',
-    sameAs: socials.flat().filter((s) => s.href?.startsWith('https') && !s.href.includes('search')).map((s) => s.href),
+    '@graph': [
+      { '@type': 'WebSite', name: 'Tirth Patel', url: 'https://tirth.today/' },
+      {
+        '@type': 'Person',
+        name: 'Tirth Patel',
+        url: 'https://tirth.today/',
+        jobTitle: 'Software Engineer',
+        sameAs: socials.flat().filter((s) => s.href?.startsWith('https') && !s.href.includes('search')).map((s) => s.href),
+      },
+    ],
   }}
 >
   <noscript><style is:inline>.book { height: auto; overflow: visible; } .sheet { position: relative; visibility: visible; min-height: 100vh; } .controls { display: none; }</style></noscript>
@@ -101,6 +107,13 @@ const tools = [
                 <p class="projects">{job.projects.map((project) => <a href={project.url}>{project.name}</a>)}</p>
               </>
             )}
+          </article>
+        ))}
+        <h2 class="dotted">Side Projects</h2>
+        {sideProjects.map((project) => (
+          <article class="note">
+            <h3><a href={project.url}>{project.name}</a></h3>
+            <p>{project.description}</p>
           </article>
         ))}
       </div>

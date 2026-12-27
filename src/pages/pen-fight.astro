@@ -1,0 +1,79 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+
+const modes = [
+  { value: 'easy', label: 'Easy' },
+  { value: 'hard', label: 'Hard' },
+  { value: 'friend', label: '2 players' },
+];
+---
+<Base
+  title="Pen Fight | Tirth Patel" emoji="🖊️"
+  description="Play pen fight in your browser, the classic Indian school desk game. Flick your pen and knock the other one off the desk, against the computer or a friend."
+  structuredData={{
+    '@context': 'https://schema.org',
+    '@type': 'VideoGame',
+    name: 'Pen Fight',
+    url: 'https://tirth.today/pen-fight/',
+    description: 'The classic school desk game. Flick your pen and knock the other one off the desk.',
+    applicationCategory: 'Game',
+    operatingSystem: 'Any',
+    gamePlatform: 'Web browser',
+    playMode: ['SinglePlayer', 'MultiPlayer'],
+    author: { '@type': 'Person', name: 'Tirth Patel', url: 'https://tirth.today/' },
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'INR' },
+  }}
+>
+  <main class="page">
+    <h1 class="page-title">Pen Fight</h1>
+    <p class="lead">Last bench, free period. Knock the other pen off the desk. First to 3 wins.</p>
+
+    <div class="bar">
+      <div class="modes" role="group" aria-label="Play against">
+        {modes.map(({ value, label }) => (
+          <button type="button" class="chip" data-mode={value} aria-pressed={value === 'easy' ? 'true' : 'false'}>{label}</button>
+        ))}
+      </div>
+      <button type="button" class="icon-button" id="sound" aria-pressed="true" aria-label="Sound" title="Sound">
+        <Icon name="volume_up" size={24} class="on" /><Icon name="volume_off" size={24} class="off" />
+      </button>
+      <button type="button" class="button" id="restart">Restart</button>
+    </div>
+
+    <div class="score">
+      <span class="blue"><b id="name-0">You</b> <output id="score-0">0</output></span>
+      <span id="status" role="status"></span>
+      <span class="red"><output id="score-1">0</output> <b id="name-1">Computer</b></span>
+    </div>
+
+    <canvas id="desk" tabindex="0" role="application" aria-label="Desk with two pens. Left and right arrows aim, up and down set the power, Enter flicks." aria-describedby="help"></canvas>
+
+    <p id="help"><b>How to play:</b> press on your pen, pull back, and let go. Pull further for more power. Hit near an end to make it spin. If both pens fall, nobody scores. On a keyboard, aim with ← →, set power with ↑ ↓, and flick with Enter.</p>
+  </main>
+</Base>
+
+<script>
+  import '../scripts/pen-fight';
+</script>
+
+<style is:global>
+  .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .modes { display: flex; gap: 8px; margin-right: auto; }
+  .bar .chip { min-height: 40px; }
+  #sound[aria-pressed='true'] { background: none; }
+  #sound[aria-pressed='true'] .off, #sound[aria-pressed='false'] .on { display: none; }
+  .score { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; margin: 14px 0 10px; padding: 8px 14px; border-radius: 12px; background: var(--card); }
+  .score output { font-size: 26px; }
+  .score .blue { color: #1e5bd6; }
+  .score .red { color: #d32f2f; text-align: right; }
+  [data-theme='dark'] .score .blue { color: #8ab4ff; }
+  [data-theme='dark'] .score .red { color: #ff8a80; }
+  #status { text-align: center; }
+  #desk { display: block; width: 100%; border-radius: 12px; touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab; }
+  /* The tall desk on phones: small enough to see all of it at once. */
+  @media (max-width: 620px) {
+    #desk { width: min(100%, calc(75svh * 114 / 178)); margin-inline: auto; }
+  }
+  #help { margin-top: 14px; padding: 12px 16px; border-radius: 12px; background: var(--card); }
+</style>

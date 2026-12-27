@@ -4,6 +4,13 @@ import '../styles/global.css';
 import SiteDialogs from '../components/SiteDialogs.astro';
 import SiteHeader from '../components/SiteHeader.astro';
 
+interface ShareImage {
+  src: string;
+  width: number;
+  height: number;
+  alt: string;
+}
+
 interface Props {
   title: string;
   description: string;
@@ -14,22 +21,35 @@ interface Props {
   /** Pages with their own fixed colors have no theme button. */
   themeButton?: boolean;
   bodyClass?: string;
+  /** Shown at the end of the address, like tirth.today/#👋 */
+  emoji?: string;
+  /** Page language, when it is not English. */
+  lang?: string;
+  image?: ShareImage;
+  published?: string;
+  tags?: string[];
   structuredData?: object;
 }
 
-const { title, description, type = 'website', noindex = false, header = true, themeButton = true, bodyClass, structuredData } = Astro.props;
+const { title, description, type = 'website', noindex = false, header = true, themeButton = true, bodyClass, structuredData, lang = 'en', published, tags = [], emoji } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
-const image = new URL('/icon-512.png', Astro.site).href;
+const image = Astro.props.image ?? {
+  src: '/share.png',
+  width: 1200,
+  height: 630,
+  alt: 'Tirth Patel. Engineer, Photographer, Artist',
+};
+const imageUrl = new URL(image.src, Astro.site).href;
 const jsonLd = structuredData && JSON.stringify(structuredData).replace(/</g, '\\u003c');
 ---
 <!doctype html>
-<html lang="en">
+<html lang={lang}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <meta name="robots" content={noindex ? 'noindex, follow' : 'index, follow'} />
+    <meta name="robots" content={noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large'} />
     <meta name="theme-color" content="#F3EEFB" />
     {!noindex && <link rel="canonical" href={canonical} />}
     <meta property="og:type" content={type} />
@@ -37,8 +57,19 @@ const jsonLd = structuredData && JSON.stringify(structuredData).replace(/</g, '\
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
-    <meta property="og:image" content={image} />
-    <meta name="twitter:card" content="summary" />
+    <meta property="og:locale" content={lang === 'gu' ? 'gu_IN' : 'en_US'} />
+    <meta property="og:image" content={imageUrl} />
+    <meta property="og:image:width" content={String(image.width)} />
+    <meta property="og:image:height" content={String(image.height)} />
+    <meta property="og:image:alt" content={image.alt} />
+    {published && <meta property="article:published_time" content={published} />}
+    {published && <meta property="article:author" content="https://tirth.today/" />}
+    {tags.map((tag) => <meta property="article:tag" content={tag} />)}
+    <meta name="author" content="Tirth Patel" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="@piedcipher" />
+    <meta name="twitter:creator" content="@piedcipher" />
+    <link rel="alternate" type="application/rss+xml" title="Tirth Patel" href="/rss.xml" />
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.json" />
@@ -61,7 +92,7 @@ const jsonLd = structuredData && JSON.stringify(structuredData).replace(/</g, '\
       applyTheme(savedTheme);
     </script>
   </head>
-  <body class:list={[bodyClass, { ruled: header && !bodyClass }]}>
+  <body class:list={[bodyClass, { ruled: header && !bodyClass }]} data-emoji={emoji}>
     {header && <SiteHeader themeButton={themeButton} />}
     <slot />
     <SiteDialogs themeButton={themeButton} />
