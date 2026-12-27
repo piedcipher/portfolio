@@ -4,9 +4,20 @@ my portfolio site
 
 Use the **Dark theme** / **Light theme** control on the home page to switch between themes.
 
-The Madhyasth Darshan page uses Flutter Scene and requires Flutter 3.47.6 or
-newer. On the web it requires WebGL2; native development needs
-`flutter run --enable-flutter-gpu`.
+Built with [Astro](https://astro.build). Needs Node 22.23.4 or newer.
+
+```bash
+npm install
+npm run dev
+```
+
+## Writing a post
+
+Add a numbered Markdown file such as `28-my-post.md` to `assets/blogs/`, with
+`title`, `date`, `read_time` and `tags` at the top, then push to `main`.
+
+A YouTube link on its own line becomes a player, and a pasted X embed
+(`<blockquote class="twitter-tweet">`) becomes the post.
 
 Blog posts can display a staggered photo gallery by placing consecutive Markdown
 images between `<!-- gallery -->` and `<!-- /gallery -->` markers. Store the
@@ -21,12 +32,14 @@ images directly in `assets/blogs_assets/` and use paths such as
 
 ## Testing
 
-This project includes Flutter widget tests.
-
-### Run All Tests
 ```bash
-flutter test
+npm run check   # types
+npm run build   # writes dist/
+npm test        # checks posts, links and files in dist/
 ```
 
-### Test Files
-- **`test/home_page_test.dart`** - HomePage widget tests for title, tagline, theme toggle, and social media rendering
+## Good to know
+
+- `public/assets/assets/` holds links to files in `assets/`. The double folder
+  keeps URLs from the old Flutter site working, such as the resume.
+- Old links such as `/#/blog/26-triage` are redirected in `src/layouts/Base.astro`.

@@ -13,22 +13,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  test:
-    runs-on: ubuntu-latest
-    
-    steps:
-      - uses: actions/checkout@v4
-      
-      - uses: subosito/flutter-action@v2
-        with:
-          channel: master
-          cache: true
-      
-      - run: flutter pub get
-      - run: flutter test
-
   build:
-    needs: test
     runs-on: ubuntu-latest
 
     steps:
@@ -36,19 +21,21 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: subosito/flutter-action@v2
+      - uses: actions/setup-node@v4
         with:
-          channel: master
-          cache: true
+          node-version: 24
+          cache: npm
 
-      - run: flutter pub get
-      - run: flutter build web --wasm
-      - run: python3 tooling/generate_sitemap.py --output build/web/sitemap.xml
+      - run: npm ci
+      - run: npm run check
+      - run: npm run build
+      - run: npm test
 
       - uses: actions/upload-artifact@v4
         with:
           name: website
-          path: build/web
+          path: dist
+          include-hidden-files: true
           if-no-files-found: error
 
   deploy:
@@ -61,11 +48,11 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: website
-          path: build/web
+          path: dist
 
       - uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           publish_branch: gh-pages
-          publish_dir: build/web
+          publish_dir: dist
           cname: tirth.today

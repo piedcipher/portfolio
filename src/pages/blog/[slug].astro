@@ -1,0 +1,72 @@
+---
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import PageHeader from '../../components/PageHeader.astro';
+import { formatDate, posts, renderPost, type Post } from '../../lib/posts';
+
+export const getStaticPaths = () => posts.map((post) => ({ params: { slug: post.slug }, props: { post } }));
+
+interface Props {
+  post: Post;
+}
+
+const { post } = Astro.props;
+const html = await renderPost(post);
+const url = new URL(`/blog/${post.slug}/`, Astro.site).href;
+const author = { '@type': 'Person', name: 'Tirth Patel', url: 'https://tirth.today/' };
+---
+<Base
+  title={`${post.title} | Tirth Patel`}
+  description={post.description}
+  type="article"
+  structuredData={{
+    '@context': 'https://schema.org',
+    '@type': 'BlogPosting',
+    headline: post.title,
+    description: post.description,
+    mainEntityOfPage: url,
+    datePublished: post.date.toISOString().slice(0, 10),
+    author,
+    publisher: author,
+  }}
+>
+  <main class="page">
+    <PageHeader title="Blog Post" back="/blog/" backLabel="Back to blog" heading={false}>
+      <button class="icon-button" type="button" data-copy={url} data-copied="Blog link copied to clipboard." aria-label="Copy blog link" title="Copy blog link">
+        <Icon name="content_copy" size={24} />
+      </button>
+    </PageHeader>
+    <p class="post-meta">
+      <time datetime={post.date.toISOString().slice(0, 10)}>{formatDate(post.date)}</time>  •  {post.readTime} min read
+    </p>
+    <ul class="tags">
+      {post.tags.map((tag) => <li><a class="chip" href={`/blog/?tag=${encodeURIComponent(tag)}`}>{tag}</a></li>)}
+    </ul>
+    <article class="prose" set:html={html} />
+  </main>
+</Base>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-youtube]').forEach((button) =>
+    button.addEventListener('click', () => {
+      const player = document.createElement('iframe');
+      player.className = 'youtube';
+      player.src = `https://www.youtube-nocookie.com/embed/${button.dataset.youtube}?autoplay=1&rel=0`;
+      player.title = 'YouTube video';
+      player.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+      button.replaceWith(player);
+      player.focus();
+    }),
+  );
+
+  // X reports each post's real height once it has loaded.
+  addEventListener('message', (event) => {
+    if (event.origin !== 'https://platform.twitter.com') return;
+    const message = event.data?.['twttr.embed'];
+    const height = message?.method === 'twttr.private.resize' && Number(message.params?.[0]?.height);
+    if (!height) return;
+    document.querySelectorAll<HTMLIFrameElement>('.tweet iframe').forEach((frame) => {
+      if (frame.contentWindow === event.source) frame.style.height = `${height}px`;
+    });
+  });
+</script>

@@ -1,0 +1,25 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import PageHeader from '../components/PageHeader.astro';
+
+const url = 'https://piedcipher.notion.site/Flutter-Job-Board-3766addaed67807aa6e8dee0cb5fdb92';
+---
+<Base title="Flutter Job Board | Tirth Patel" description="A curated Notion board of Flutter roles and relevant opportunities, maintained by Tirth Patel.">
+  <main class="page">
+    <PageHeader title="Flutter Job Board" back="/" />
+    <section class="card">
+      <h2>Curated Flutter opportunities</h2>
+      <p>I maintain this Notion board with Flutter roles and relevant opportunities.</p>
+      <p class="url">{url}</p>
+      <a class="button filled" href={url} target="_blank" rel="noopener"><Icon name="open_in_new" />Open Job Board</a>
+      <button type="button" class="button" data-copy={url} data-copied="Job board link copied to clipboard."><Icon name="content_copy" />Copy Link</button>
+    </section>
+  </main>
+</Base>
+<style>
+  .card { max-width: 680px; margin: 15vh auto 0; padding: 20px; border-radius: 12px; background: var(--surface); box-shadow: 0 1px 3px rgb(0 0 0 / 0.3); }
+  h2 { margin: 0; color: var(--ink); font-size: 24px; }
+  .url { color: var(--ink); overflow-wrap: anywhere; }
+  .button { margin: 0 6px 6px 0; }
+</style>
