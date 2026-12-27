@@ -113,6 +113,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
   background: var(--paper);
 }
 .brand { margin-right: auto; color: var(--ink); font-size: 22px; text-decoration: none; }
+.site-header .brand { display: inline-flex; align-items: center; gap: 10px; }
 .site-header nav { display: flex; gap: 4px; }
 .site-header nav a { padding: 8px 12px; border-radius: 999px; text-decoration: none; }
 .site-header nav a:hover { background: color-mix(in srgb, var(--ink) 10%, transparent); }

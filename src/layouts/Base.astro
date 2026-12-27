@@ -70,7 +70,8 @@ const jsonLd = structuredData && JSON.stringify(structuredData).replace(/</g, '\
     <meta name="twitter:site" content="@piedcipher" />
     <meta name="twitter:creator" content="@piedcipher" />
     <link rel="alternate" type="application/rss+xml" title="Tirth Patel" href="/rss.xml" />
-    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.json" />
     {jsonLd && <script is:inline type="application/ld+json" set:html={jsonLd} />}

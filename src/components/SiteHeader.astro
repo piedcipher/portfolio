@@ -11,7 +11,7 @@ const { themeButton = true } = Astro.props;
 const { pathname } = Astro.url;
 ---
 <header class="site-header">
-  <a class="brand" href="/">Tirth Patel</a>
+  <a class="brand" href="/"><img src="/favicon.svg" alt="" width="32" height="32" />Tirth Patel</a>
   <nav aria-label="Main">
     {nav.filter((item) => !item.external).map(({ label, href }) => (
       <a href={href} aria-current={pathname === href ? 'page' : pathname.startsWith(href) ? 'true' : undefined}>{label}</a>
