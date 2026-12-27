@@ -65,11 +65,11 @@ export const projects: Project[] = [
     links: [{ name: 'Website', url: 'https://s-delights.netlify.app/' }],
   },
   {
-    name: 'Rachna Crocheting',
+    name: 'Rachana Crocheting',
     kind: 'Freelance',
     description: "A website for my sister's crochet business. Browse the bags, potlis and keychains, then order on WhatsApp.",
     image: 'rachna-crocheting.webp',
-    alt: 'Rachna Crocheting home page with photos of crochet bags',
+    alt: 'Rachana Crocheting home page with photos of crochet bags',
     links: [{ name: 'Website', url: 'https://rachana-crocheting.netlify.app/' }],
   },
   {
