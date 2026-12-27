@@ -34,7 +34,7 @@ export function startSketch(canvas: HTMLCanvasElement) {
     context.restore();
     strokes.forEach(paint);
     if (active) paint(active);
-    button('undo').disabled = button('clear').disabled = !strokes.length;
+    button('undo').disabled = button('clear').disabled = button('save').disabled = !strokes.length;
     button('redo').disabled = !undone.length;
   };
 
@@ -78,6 +78,24 @@ export function startSketch(canvas: HTMLCanvasElement) {
     strokes = [];
     undone = [];
     update();
+  });
+  button('save').addEventListener('click', () => {
+    // The drawing itself is see-through, so put it on paper first.
+    const page = document.createElement('canvas');
+    page.width = canvas.width;
+    page.height = canvas.height;
+    const paper = page.getContext('2d')!;
+    paper.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--card');
+    paper.fillRect(0, 0, page.width, page.height);
+    paper.drawImage(canvas, 0, 0);
+    page.toBlob((blob) => {
+      if (!blob) return;
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = 'rough.png';
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+    });
   });
   tools.forEach((element) =>
     element.addEventListener('click', () => {

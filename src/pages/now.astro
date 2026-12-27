@@ -1,0 +1,40 @@
+---
+import Base from '../layouts/Base.astro';
+import { formatDate, posts } from '../lib/posts';
+import { now, updated } from '../lib/now';
+
+const latest = posts[0];
+---
+<Base
+  title="Now | Tirth Patel"
+  emoji="⏳ ⌛"
+  description="What Tirth Patel is doing now: work, plus the learning, building, gaming and long walks around Ahmedabad that fill the rest of the day."
+>
+  <main class="page">
+    <article class="sheet-of-paper">
+      <h1 class="page-title">Now</h1>
+      <p class="post-meta">Updated <time datetime={updated}>{formatDate(new Date(updated))}</time></p>
+      <dl>
+        {now.map(({ title, text, link }) => (
+          <div>
+            <dt>{title}</dt>
+            <dd>{text}{link && <> <a href={link.href}>{link.label}</a></>}</dd>
+          </div>
+        ))}
+        <div>
+          <dt>Latest post</dt>
+          <dd><a href={`/blog/${latest.slug}/`}>{latest.title}</a>, {formatDate(latest.date)}</dd>
+        </div>
+      </dl>
+      <button type="button" class="button filled" data-open="contact">Contact Me</button>
+    </article>
+  </main>
+</Base>
+
+<style>
+  dl { margin: 20px 0 28px; font-size: 18px; }
+  dl div { display: grid; grid-template-columns: 130px 1fr; gap: 4px 16px; padding: 14px 0; border-top: 1px solid var(--rule); }
+  dt { color: var(--ink); font-size: 20px; }
+  dd { margin: 0; }
+  @media (max-width: 520px) { dl div { grid-template-columns: 1fr; } }
+</style>

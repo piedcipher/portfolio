@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
+import { hasLocation, media } from '../scripts/location.mjs';
 
 const DIST = 'dist';
 const read = (path) => readFileSync(join(DIST, path), 'utf8');
@@ -68,4 +69,15 @@ test('the feed and sitemap list every post, with dates', () => {
     assert.ok(feed.includes(`https://tirth.today/blog/${slug}/`), `${slug} is missing from the feed`);
     assert.match(sitemap, new RegExp(`/blog/${slug}/</loc><lastmod>\\d{4}-`), `${slug} has no date`);
   }
+});
+
+test('no photo or video gives away where it was taken', () => {
+  const files = media('assets');
+  assert.ok(files.length > 100);
+  assert.deepEqual(files.filter(hasLocation), [], 'run: npm run strip-location');
+});
+
+test('search covers every post', () => {
+  const texts = JSON.parse(read('search.json'));
+  for (const slug of slugs) assert.ok(texts[slug]?.length > 10, slug);
 });

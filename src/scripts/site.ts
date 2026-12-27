@@ -39,6 +39,11 @@ document.querySelectorAll<HTMLElement>('[data-copy]').forEach((button) =>
   }),
 );
 
+// Offline support
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  addEventListener('load', () => void navigator.serviceWorker.register('/sw.js').catch(() => {}));
+}
+
 // An animated emoji at the end of the address. Each frame replaces the current history entry,
 // so Back still works, and it never touches a # that is not one of its own frames.
 const frames = document.body.dataset.emoji?.split(' ').map((frame) => new URL(`#${frame}`, location.href).hash) ?? [];

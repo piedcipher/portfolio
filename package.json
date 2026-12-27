@@ -10,7 +10,8 @@
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check",
-    "test": "node --test"
+    "test": "node --test",
+    "strip-location": "node scripts/location.mjs"
   },
   "dependencies": {
     "@astrojs/rss": "^4.0.20",

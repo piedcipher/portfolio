@@ -24,6 +24,9 @@ const tags = popularTags(3);
   <main class="page">
     <h1 class="page-title">Blog</h1>
     <p class="lead">Notes on software, people, food, travel and home. <a href="/rss.xml">RSS</a></p>
+    <search>
+      <input id="search" type="search" placeholder="Search posts" aria-label="Search posts" autocomplete="off" enterkeyhint="search" />
+    </search>
     <nav class="filters" aria-label="Filter by tag">
       <a class="chip" href="/blog/" data-tag="" aria-current="true">All {posts.length}</a>
       {tags.map(({ tag, label, count }) => (
@@ -32,20 +35,55 @@ const tags = popularTags(3);
     </nav>
     <ul class="post-list">
       {posts.map((post) => (
-        <li lang={post.lang} data-tags={JSON.stringify(post.tags.map(normalizeTag))}>
+        <li lang={post.lang} data-slug={post.slug} data-tags={JSON.stringify(post.tags.map(normalizeTag))}>
           <p class="post-meta">{formatDate(post.date)} • {post.readTime} min read</p>
           <h2><a href={`/blog/${post.slug}/`}>{post.title}</a></h2>
-          <p>{post.description}</p>
+          <p class="preview">{post.description}</p>
         </li>
       ))}
     </ul>
-    <p id="no-posts" hidden>No posts found for this tag. <a href="/blog/">See all posts</a></p>
+    <p id="no-posts" role="status" hidden>No posts found. <a href="/blog/">See all posts</a></p>
   </main>
 </Base>
 
 <script>
   const filters = document.querySelector<HTMLElement>('.filters')!;
   const all = filters.querySelector<HTMLAnchorElement>('[data-tag=""]')!;
+
+  const input = document.querySelector<HTMLInputElement>('#search')!;
+  const items = [...document.querySelectorAll<HTMLElement>('[data-tags]')].map((item) => {
+    const preview = item.querySelector<HTMLElement>('.preview')!;
+    return { item, preview, summary: preview.textContent!, title: item.querySelector('h2')!.textContent! };
+  });
+  let texts: Record<string, string> | undefined;
+  let loading: Promise<void> | undefined;
+
+  /** Loads the full text of the posts the first time someone searches. */
+  const load = () =>
+    (loading ??= fetch('/search.json')
+      .then(async (response) => {
+        texts = await response.json();
+        filter();
+      })
+      .catch(() => {
+        loading = undefined; // offline: titles, tags and previews still work
+      }));
+
+  /** Shows the part of the post with the first word found, highlighted. */
+  function showPreview(preview: HTMLElement, text: string, words: string[], summary: string) {
+    const at = Math.min(...words.map((word) => text.toLowerCase().indexOf(word)).filter((index) => index >= 0));
+    if (!Number.isFinite(at)) {
+      if (preview.textContent !== summary) preview.textContent = summary;
+      return;
+    }
+    const word = words.find((candidate) => text.toLowerCase().startsWith(candidate, at))!;
+    const start = at < 60 ? 0 : text.lastIndexOf(' ', at - 50) + 1;
+    const end = text.length <= at + 110 ? text.length : text.lastIndexOf(' ', at + 110);
+    const mark = document.createElement('mark');
+    mark.textContent = text.slice(at, at + word.length);
+    const after = Math.max(end, at + word.length);
+    preview.replaceChildren(`${start ? '…' : ''}${text.slice(start, at)}`, mark, `${text.slice(at + word.length, after)}${after < text.length ? '…' : ''}`);
+  }
 
   function filter() {
     const label = new URLSearchParams(location.search).get('tag') ?? '';
@@ -57,10 +95,17 @@ const tags = popularTags(3);
       .slice(0, 64)
       .toLowerCase();
 
+    const words = input.value.toLowerCase().split(/\s+/).filter(Boolean);
     let visible = 0;
-    document.querySelectorAll<HTMLElement>('[data-tags]').forEach((item) => {
-      item.hidden = !!tag && !JSON.parse(item.dataset.tags!).includes(tag);
+    let tagged = 0;
+    items.forEach(({ item, preview, summary, title }) => {
+      const hasTag = !tag || JSON.parse(item.dataset.tags!).includes(tag);
+      const text = texts?.[item.dataset.slug!] ?? summary;
+      const all = `${title} ${item.dataset.tags} ${text}`.toLowerCase();
+      item.hidden = !hasTag || !words.every((word) => all.includes(word));
+      if (hasTag) tagged++;
       if (!item.hidden) visible++;
+      showPreview(preview, words.length ? text : summary, words, summary);
     });
     document.getElementById('no-posts')!.hidden = visible > 0;
 
@@ -72,7 +117,7 @@ const tags = popularTags(3);
       active = all.cloneNode() as HTMLElement;
       active.classList.add('extra');
       active.dataset.tag = tag;
-      active.textContent = `${tag} ${visible}`;
+      active.textContent = `${tag} ${tagged}`;
       (active as HTMLAnchorElement).href = location.pathname + location.search;
       all.after(active);
     }
@@ -86,9 +131,26 @@ const tags = popularTags(3);
     const chip = (event.target as HTMLElement).closest<HTMLAnchorElement>('a');
     if (!chip || event.metaKey || event.ctrlKey || event.shiftKey) return;
     event.preventDefault();
-    history.pushState(null, '', chip.href.split('#')[0] + location.hash);
+    const address = new URL(chip.href);
+    if (input.value.trim()) address.searchParams.set('q', input.value.trim());
+    address.hash = location.hash;
+    history.pushState(null, '', address);
     filter();
   });
-  addEventListener('popstate', filter);
+  addEventListener('popstate', () => {
+    input.value = new URLSearchParams(location.search).get('q') ?? '';
+    filter();
+  });
+  input.addEventListener('focus', load, { once: true });
+  input.addEventListener('input', () => {
+    void load();
+    const address = new URL(location.href);
+    if (input.value.trim()) address.searchParams.set('q', input.value.trim());
+    else address.searchParams.delete('q');
+    history.replaceState(history.state, '', address);
+    filter();
+  });
+  input.value = new URLSearchParams(location.search).get('q') ?? '';
+  if (input.value) void load();
   filter();
 </script>
