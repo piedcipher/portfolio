@@ -39,7 +39,17 @@ document.querySelectorAll<HTMLElement>('[data-copy]').forEach((button) =>
   }),
 );
 
-// An emoji at the end of the address. It replaces the current history entry, so Back still works,
-// and it never replaces a # that is already there.
-const { emoji } = document.body.dataset;
-if (emoji && !location.hash) history.replaceState(history.state, '', `#${emoji}`);
+// An animated emoji at the end of the address. Each frame replaces the current history entry,
+// so Back still works, and it never touches a # that is not one of its own frames.
+const frames = document.body.dataset.emoji?.split(' ').map((frame) => new URL(`#${frame}`, location.href).hash) ?? [];
+if (frames.length && (!location.hash || frames.includes(location.hash))) {
+  const show = (frame: string) => history.replaceState(history.state, '', frame);
+  show(frames[0]);
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    // Safari allows 100 address changes in 30 seconds, so keep this well under that.
+    setInterval(() => {
+      const current = frames.indexOf(location.hash);
+      if (!document.hidden && current !== -1) show(frames[(current + 1) % frames.length]);
+    }, 600);
+  }
+}
