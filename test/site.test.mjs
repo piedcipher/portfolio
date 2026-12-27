@@ -87,13 +87,13 @@ test('the home page shows the newest post, and every page is in the menu', () =>
   const newest = Math.max(...slugs.map((slug) => parseInt(slug)));
   assert.match(home, new RegExp(`class="stuck post"[^>]*href="/blog/${newest}-`));
   for (const page of ['index.html', 'now/index.html'])
-    for (const link of ['blog', 'photos', 'pen-fight', 'now', 'animals', 'flutter-job-board', 'madhyasth-darshan'])
+    for (const link of ['blog', 'projects', 'photos', 'pen-fight', 'now', 'animals', 'flutter-job-board', 'madhyasth-darshan'])
       assert.ok(read(page).split(`href="/${link}/"`).length > 2, `${page} is missing ${link} from the menu or drawer`);
 });
 
 test('079 Club is always a link', () => {
   let links = 0;
-  for (const page of ['index.html', 'now/index.html', ...slugs.map((slug) => `blog/${slug}/index.html`)]) {
+  for (const page of ['index.html', 'now/index.html', 'projects/index.html', ...slugs.map((slug) => `blog/${slug}/index.html`)]) {
     const body = read(page).split('<body')[1];
     links += body.split('href="https://079club.in/"').length - 1;
     const rest = body.replace(/<script[\s\S]*?<\/script>/g, '').replace(/<a\b[\s\S]*?<\/a>/g, '');

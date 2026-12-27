@@ -25,7 +25,6 @@ export const jobs: Job[] = [
       {
         title: 'Projects',
         items: [
-          { name: 'Teclon Polymer', url: 'https://teclon-polymer.piedcipher-dev.workers.dev/' },
           { name: 'S Delights', url: 'https://s-delights.netlify.app/' },
           { name: 'Rachana Crocheting', url: 'https://rachana-crocheting.netlify.app/' },
           { name: '079 Club', url: 'https://079club.in/' },
