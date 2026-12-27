@@ -43,3 +43,29 @@ test('files the old site published at /assets/assets/ are still there', () => {
     assert.ok(existsSync(join(DIST, 'assets/assets', file)), file);
   }
 });
+
+test('every page has complete, unique search and sharing metadata', () => {
+  const seen = new Set();
+  for (const page of pages.filter((path) => !/^(404|dfa)/.test(path))) {
+    const html = read(page);
+    const title = /<title>([^<]+)</.exec(html)?.[1];
+    assert.ok(title && !seen.has(title), `${page}: missing or repeated title`);
+    seen.add(title);
+    assert.match(html, /<meta name="description" content="[^"]+"/, page);
+    assert.match(html, /<link rel="canonical" href="https:\/\/tirth\.today\/[^"]*"/, page);
+    assert.equal(html.match(/<h1[\s>]/g)?.length, 1, `${page}: needs exactly one h1`);
+    const image = /<meta property="og:image" content="https:\/\/tirth\.today([^"]+)"/.exec(html)?.[1];
+    assert.ok(image && existsSync(join(DIST, decodeURIComponent(image))), `${page}: share image missing`);
+    const jsonLd = /<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(html)?.[1];
+    if (jsonLd) JSON.parse(jsonLd);
+  }
+});
+
+test('the feed and sitemap list every post, with dates', () => {
+  const feed = read('rss.xml');
+  const sitemap = read('sitemap-0.xml');
+  for (const slug of slugs) {
+    assert.ok(feed.includes(`https://tirth.today/blog/${slug}/`), `${slug} is missing from the feed`);
+    assert.match(sitemap, new RegExp(`/blog/${slug}/</loc><lastmod>\\d{4}-`), `${slug} has no date`);
+  }
+});

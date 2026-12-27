@@ -32,7 +32,7 @@ const filters = [
   { value: 'cat', label: `🐱 Cats ${count('cat')}` },
 ];
 ---
-<Base title="Animals | Tirth Patel" description="Photos and videos of dogs and cats Tirth Patel has met.">
+<Base title="Animals | Tirth Patel" emoji="🐶" description="Photos and videos of the street dogs, pets and cats Tirth Patel has met in Ahmedabad, Bengaluru, Jodhpur and elsewhere.">
   <main class="page wide">
     <h1 class="page-title">Animals</h1>
     <p class="lead">Dogs and cats I've met along the way.</p>
@@ -45,7 +45,7 @@ const filters = [
       {items.map(({ name, kind, video, photo, href }, i) => (
         <li data-animal={kind}>
           <a href={href} data-lightbox={name} aria-label={`${video ? 'Play video' : 'View photo'} of ${name}`}>
-            <Image src={photo} alt="" width={Math.min(photo.width, photo.width > photo.height ? 760 : 480)} loading={i < 8 ? 'eager' : 'lazy'} />
+            <Image src={photo} alt={`${name}, a ${kind}`} width={Math.min(photo.width, photo.width > photo.height ? 760 : 480)} loading={i < 8 ? 'eager' : 'lazy'} />
             {video && <span class="play"><Icon name="play_circle" size={48} /></span>}
             <span class="name">{name}</span>
           </a>

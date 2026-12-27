@@ -25,13 +25,18 @@ document.querySelector('#play-art')!.addEventListener('click', (event) => {
   void video.play().catch(() => {});
 });
 
-// Waving tab title
+// Waving tab title. It waits for the visitor to do something, so search engines index the plain title.
 const titles = [
   '👋 Tirth Patel | Software Engineer, Photographer & Artist',
   'Tirth 👋 Patel | Software Engineer, Photographer & Artist',
   'Tirth Patel 👋 | Software Engineer, Photographer & Artist',
 ];
 let title = 0;
-setInterval(() => {
-  document.title = titles[title++ % titles.length];
-}, 700);
+const events = ['pointermove', 'pointerdown', 'keydown'];
+const wave = () => {
+  events.forEach((event) => removeEventListener(event, wave));
+  setInterval(() => {
+    document.title = titles[title++ % titles.length];
+  }, 700);
+};
+events.forEach((event) => addEventListener(event, wave));

@@ -9,7 +9,9 @@ export interface Post {
   readTime: number;
   tags: string[];
   body: string;
+  /** The opening of the post, for the blog list, search results and shared links. */
   description: string;
+  lang: 'en' | 'gu';
 }
 
 const files = import.meta.glob<string>('/assets/blogs/*.md', {
@@ -58,20 +60,32 @@ function parse(path: string, raw: string): Post {
       .filter(Boolean),
     body,
     description: describe(body, meta.title),
+    lang: count(body, /[\u0a80-\u0aff]/g) > count(body, /[a-z]/gi) ? 'gu' : 'en',
   };
 }
 
+const count = (text: string, pattern: RegExp) => text.match(pattern)?.length ?? 0;
+
 function describe(body: string, title: string): string {
-  const text = body
+  const lines = body
+    .replace(/```[\s\S]*?```/g, '')
     .split('\n')
     .map((line) =>
       line
         .replace(/!\[.*?\]\(.*?\)/g, '')
         .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
-        .replace(/[`*_>]/g, '')
+        .replace(/^\s*(?:[-*>]|\d+\.)\s+/, '')
+        .replace(/[`*]/g, '')
         .trim(),
     )
-    .find((line) => line && !line.startsWith('#') && !line.startsWith('<') && !/^https?:\S+$/.test(line));
+    .filter((line) => line && !/^(#|<|---|\|)/.test(line) && !/^https?:\S+$/.test(line));
+
+  // Many posts open with a very short line, so keep adding lines until it says something.
+  let text = '';
+  for (const line of lines) {
+    if (text.length >= 100) break;
+    text = `${text} ${line}`.trim();
+  }
   if (!text) return `Read ${title} by Tirth Patel.`;
   return text.length > 160 ? `${text.slice(0, 157).replace(/\s+\S*$/, '')}...` : text;
 }
@@ -132,6 +146,16 @@ function expandEmbeds(body: string): string {
 
 /** Any way a post refers to a file in assets/blogs_assets. */
 const LOCAL_IMAGE = /^(?:https:\/\/tirth\.today\/assets\/)?(?:assets\/)?blogs_assets\/(.+)$/;
+
+/** The first photo in a post, cropped for link previews. */
+export async function shareImage(post: Post) {
+  for (const [, alt, href] of post.body.matchAll(/!\[([^\]]*)\]\(([^)\s]+)\)/g)) {
+    const file = images[`/assets/blogs_assets/${decodeURIComponent(LOCAL_IMAGE.exec(href)?.[1] ?? '')}`];
+    if (!file) continue;
+    const { src } = await getImage({ src: file, width: 1200, height: 630, fit: 'cover', format: 'jpg' });
+    return { src, width: 1200, height: 630, alt: alt || post.title };
+  }
+}
 
 async function imageHtml(href: string, alt: string): Promise<string> {
   const name = LOCAL_IMAGE.exec(href)?.[1];

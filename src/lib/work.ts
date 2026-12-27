@@ -75,3 +75,12 @@ export const jobs: Job[] = [
       'Started my career developing a super app with integrated voice assistance features. Collaborated closely with cross-functional teams and wrote technical blogs to share learnings and promote company engineering culture.',
   },
 ];
+
+/** Things made outside of work, listed after the jobs. */
+export const sideProjects = [
+  {
+    name: '079 Club',
+    url: 'https://079club.in/',
+    description: "A local's guide to Ahmedabad: where to eat, what to see, and day trips.",
+  },
+];

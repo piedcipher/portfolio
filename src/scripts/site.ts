@@ -38,3 +38,8 @@ document.querySelectorAll<HTMLElement>('[data-copy]').forEach((button) =>
     }
   }),
 );
+
+// An emoji at the end of the address. It replaces the current history entry, so Back still works,
+// and it never replaces a # that is already there.
+const { emoji } = document.body.dataset;
+if (emoji && !location.hash) history.replaceState(history.state, '', `#${emoji}`);
