@@ -1,49 +1,78 @@
 ---
 import Base from '../../layouts/Base.astro';
-import Icon from '../../components/Icon.astro';
-import PageHeader from '../../components/PageHeader.astro';
-import { formatDate, normalizeTag, posts } from '../../lib/posts';
+import { formatDate, normalizeTag, popularTags, posts } from '../../lib/posts';
+
+const tags = popularTags(3);
 ---
 <Base title="Blog | Tirth Patel" description="Writing by Tirth Patel on software, Flutter, life, food and travel.">
   <main class="page">
-    <PageHeader title="Blog" back="/" />
-    <p id="filter" hidden>
-      Filtering by: <span class="chip" id="filter-tag"></span> <a href="/blog/">Clear</a>
-    </p>
+    <h1 class="page-title">Blog</h1>
+    <p class="lead">Notes on software, people, food, travel and home.</p>
+    <nav class="filters" aria-label="Filter by tag">
+      <a class="chip" href="/blog/" data-tag="" aria-current="true">All {posts.length}</a>
+      {tags.map(({ tag, label, count }) => (
+        <a class="chip" href={`/blog/?tag=${encodeURIComponent(label)}`} data-tag={tag}>{label} {count}</a>
+      ))}
+    </nav>
     <ul class="post-list">
       {posts.map((post) => (
         <li data-tags={JSON.stringify(post.tags.map(normalizeTag))}>
-          <a href={`/blog/${post.slug}/`}>
-            <span>
-              <strong>{post.title}</strong>
-              <small>{formatDate(post.date)}  •  {post.readTime} min read</small>
-            </span>
-            <Icon name="chevron_right" size={24} />
-          </a>
+          <p class="post-meta">{formatDate(post.date)} • {post.readTime} min read</p>
+          <h2><a href={`/blog/${post.slug}/`}>{post.title}</a></h2>
+          <p>{post.description}</p>
         </li>
       ))}
     </ul>
-    <p id="no-posts" hidden>No posts found for this tag.</p>
+    <p id="no-posts" hidden>No posts found for this tag. <a href="/blog/">See all posts</a></p>
   </main>
 </Base>
 
 <script>
-  // Must match normalizeTag in lib/posts.ts
-  const tag = (new URLSearchParams(location.search).get('tag') ?? '')
-    .replace(/[^a-zA-Z0-9 _-]/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim()
-    .slice(0, 64)
-    .toLowerCase();
+  const filters = document.querySelector<HTMLElement>('.filters')!;
+  const all = filters.querySelector<HTMLAnchorElement>('[data-tag=""]')!;
 
-  if (tag) {
+  function filter() {
+    const label = new URLSearchParams(location.search).get('tag') ?? '';
+    // Must match normalizeTag in lib/posts.ts
+    const tag = label
+      .replace(/[^a-zA-Z0-9 _-]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .slice(0, 64)
+      .toLowerCase();
+
     let visible = 0;
     document.querySelectorAll<HTMLElement>('[data-tags]').forEach((item) => {
-      item.hidden = !JSON.parse(item.dataset.tags!).includes(tag);
+      item.hidden = !!tag && !JSON.parse(item.dataset.tags!).includes(tag);
       if (!item.hidden) visible++;
     });
-    document.getElementById('filter-tag')!.textContent = tag;
-    document.getElementById('filter')!.hidden = false;
     document.getElementById('no-posts')!.hidden = visible > 0;
+
+    // Less common tags have no chip until a post links to them.
+    filters.querySelector('.extra')?.remove();
+    const chips = [...filters.querySelectorAll<HTMLElement>('[data-tag]')];
+    let active = chips.find((chip) => chip.dataset.tag === tag);
+    if (!active) {
+      active = all.cloneNode() as HTMLElement;
+      active.classList.add('extra');
+      active.dataset.tag = tag;
+      active.textContent = `${tag} ${visible}`;
+      (active as HTMLAnchorElement).href = location.href;
+      all.after(active);
+    }
+    for (const chip of [...chips, active]) {
+      if (chip === active) chip.setAttribute('aria-current', 'true');
+      else chip.removeAttribute('aria-current');
+    }
   }
+
+  filters.addEventListener('click', (event) => {
+    const chip = (event.target as HTMLElement).closest<HTMLAnchorElement>('a');
+    if (!chip || event.metaKey || event.ctrlKey || event.shiftKey) return;
+    event.preventDefault();
+    history.pushState(null, '', chip.href);
+    filter();
+  });
+  addEventListener('popstate', filter);
+  filter();
 </script>

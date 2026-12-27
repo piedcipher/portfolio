@@ -1,0 +1,13 @@
+---
+import Icon from './Icon.astro';
+---
+<dialog id="lightbox" aria-label="Photo viewer">
+  <div class="stage"></div>
+  <p class="caption"></p>
+  <form method="dialog"><button class="icon-button" aria-label="Close"><Icon name="close" size={24} /></button></form>
+  <button type="button" class="icon-button previous" aria-label="Previous"><Icon name="arrow_back" size={24} /></button>
+  <button type="button" class="icon-button following" aria-label="Next"><Icon name="arrow_forward" size={24} /></button>
+</dialog>
+<script>
+  import '../scripts/lightbox';
+</script>

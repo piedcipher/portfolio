@@ -1,7 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import Icon from '../../components/Icon.astro';
-import PageHeader from '../../components/PageHeader.astro';
+import Lightbox from '../../components/Lightbox.astro';
 import { formatDate, posts, renderPost, type Post } from '../../lib/posts';
 
 export const getStaticPaths = () => posts.map((post) => ({ params: { slug: post.slug }, props: { post } }));
@@ -11,7 +11,9 @@ interface Props {
 }
 
 const { post } = Astro.props;
-const html = await renderPost(post);
+const { heading, html } = await renderPost(post);
+const index = posts.findIndex(({ slug }) => slug === post.slug);
+const [newer, older] = [posts[index - 1], posts[index + 1]];
 const url = new URL(`/blog/${post.slug}/`, Astro.site).href;
 const author = { '@type': 'Person', name: 'Tirth Patel', url: 'https://tirth.today/' };
 ---
@@ -31,19 +33,30 @@ const author = { '@type': 'Person', name: 'Tirth Patel', url: 'https://tirth.tod
   }}
 >
   <main class="page">
-    <PageHeader title="Blog Post" back="/blog/" backLabel="Back to blog" heading={false}>
-      <button class="icon-button" type="button" data-copy={url} data-copied="Blog link copied to clipboard." aria-label="Copy blog link" title="Copy blog link">
-        <Icon name="content_copy" size={24} />
-      </button>
-    </PageHeader>
-    <p class="post-meta">
-      <time datetime={post.date.toISOString().slice(0, 10)}>{formatDate(post.date)}</time>  •  {post.readTime} min read
-    </p>
-    <ul class="tags">
-      {post.tags.map((tag) => <li><a class="chip" href={`/blog/?tag=${encodeURIComponent(tag)}`}>{tag}</a></li>)}
-    </ul>
-    <article class="prose" set:html={html} />
+    <article class="sheet-of-paper">
+      <header class="post-header">
+        <div class="row">
+          <a class="back-link" href="/blog/"><Icon name="arrow_back" />All posts</a>
+          <button class="icon-button" type="button" data-copy={url} data-copied="Blog link copied to clipboard." aria-label="Copy blog link" title="Copy blog link">
+            <Icon name="content_copy" size={22} />
+          </button>
+        </div>
+        <h1 class="page-title" set:html={heading} />
+        <p class="post-meta">
+          <time datetime={post.date.toISOString().slice(0, 10)}>{formatDate(post.date)}</time> • {post.readTime} min read
+        </p>
+        <ul class="tags">
+          {post.tags.map((tag) => <li><a class="chip" href={`/blog/?tag=${encodeURIComponent(tag)}`}>{tag}</a></li>)}
+        </ul>
+      </header>
+      <div class="prose" set:html={html} />
+    </article>
+    <nav class="siblings" aria-label="More posts">
+      {older && <a class="older" href={`/blog/${older.slug}/`}><small>← Older</small>{older.title}</a>}
+      {newer && <a class="newer" href={`/blog/${newer.slug}/`}><small>Newer →</small>{newer.title}</a>}
+    </nav>
   </main>
+  <Lightbox />
 </Base>
 
 <script>

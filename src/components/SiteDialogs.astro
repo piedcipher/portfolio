@@ -1,0 +1,29 @@
+---
+import Icon from './Icon.astro';
+import ThemeButton from './ThemeButton.astro';
+import { nav } from '../lib/nav';
+
+interface Props {
+  themeButton?: boolean;
+}
+
+const { themeButton = true } = Astro.props;
+---
+<dialog id="drawer" aria-label="Menu">
+  <a class="drawer-head" href="/"><strong>Tirth Patel</strong><small>Engineer, Photographer, Artist</small></a>
+  {themeButton && <><ThemeButton class="drawer-item" /><hr /></>}
+  {nav.map((item) => (
+    <a class="drawer-item" href={item.href} target={item.external ? '_blank' : undefined} rel={item.external ? 'noopener' : undefined}><Icon name={item.icon} size={24} />{item.label}</a>
+  ))}
+  <hr />
+  <button type="button" class="drawer-item" data-open="contact"><Icon name="mail" size={24} />Contact Me</button>
+</dialog>
+
+<dialog id="contact" aria-labelledby="contact-title">
+  <h2 id="contact-title">Contact Me</h2>
+  <p>Open your email app to send me a message.</p>
+  <form method="dialog">
+    <button class="button">Close</button>
+    <a class="button filled" href="mailto:piedcipher.dev@gmail.com"><Icon name="mail" />Send email</a>
+  </form>
+</dialog>

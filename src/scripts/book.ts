@@ -7,10 +7,19 @@ const TEXT = '.note, h1, h2, .tagline';
 export function startBook(book: HTMLElement, onChange: (sheet: HTMLElement) => void) {
   const sheets = [...book.querySelectorAll<HTMLElement>('.sheet')];
   const fold = book.querySelector<HTMLElement>('.fold')!;
+  const back = book.querySelector<HTMLButtonElement>('.back')!;
+  const next = book.querySelector<HTMLButtonElement>('.next')!;
+  const dots = [...book.querySelectorAll<HTMLElement>('.dots button')];
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   let current = 0;
   let turning = false;
   let sound: HTMLAudioElement | undefined;
+
+  const mark = (index: number) => {
+    back.disabled = index === 0;
+    next.disabled = index === sheets.length - 1;
+    dots.forEach((dot, i) => (i === index ? dot.setAttribute('aria-current', 'page') : dot.removeAttribute('aria-current')));
+  };
 
   const show = (index: number) => {
     current = index;
@@ -21,6 +30,7 @@ export function startBook(book: HTMLElement, onChange: (sheet: HTMLElement) => v
       sheet.inert = i !== index;
     });
     fold.hidden = true;
+    mark(index);
     onChange(sheets[index]);
   };
 
@@ -58,21 +68,22 @@ export function startBook(book: HTMLElement, onChange: (sheet: HTMLElement) => v
     requestAnimationFrame(frame);
   };
 
-  const turn = (step: 1 | -1) => {
-    const target = current + step;
-    if (turning || !sheets[target]) return;
+  const turnTo = (target: number) => {
+    if (turning || drag?.step || target === current || !sheets[target]) return;
     playSound();
     if (reducedMotion.matches) return show(target);
-    if (step === 1) settle(sheets[current], sheets[target], 0, 1, target);
+    if (target > current) settle(sheets[current], sheets[target], 0, 1, target);
     else settle(sheets[target], sheets[current], 1, 0, target);
   };
 
-  book.querySelectorAll('.next').forEach((button) => button.addEventListener('click', () => turn(1)));
+  back.addEventListener('click', () => turnTo(current - 1));
+  next.addEventListener('click', () => turnTo(current + 1));
+  dots.forEach((dot, i) => dot.addEventListener('click', () => turnTo(i)));
 
   addEventListener('keydown', (event) => {
     if (document.querySelector('dialog[open]') || (event.target as HTMLElement).closest?.('video')) return;
-    if (event.key === 'ArrowRight') turn(1);
-    if (event.key === 'ArrowLeft') turn(-1);
+    if (event.key === 'ArrowRight') turnTo(current + 1);
+    if (event.key === 'ArrowLeft') turnTo(current - 1);
   });
 
   // Dragging

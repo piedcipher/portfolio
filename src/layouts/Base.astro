@@ -1,16 +1,23 @@
 ---
 import '@fontsource/pangolin/latin-400.css';
 import '../styles/global.css';
+import SiteDialogs from '../components/SiteDialogs.astro';
+import SiteHeader from '../components/SiteHeader.astro';
 
 interface Props {
   title: string;
   description: string;
   type?: 'website' | 'article';
   noindex?: boolean;
+  /** The home page has its own navigation. */
+  header?: boolean;
+  /** Pages with their own fixed colors have no theme button. */
+  themeButton?: boolean;
+  bodyClass?: string;
   structuredData?: object;
 }
 
-const { title, description, type = 'website', noindex = false, structuredData } = Astro.props;
+const { title, description, type = 'website', noindex = false, header = true, themeButton = true, bodyClass, structuredData } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const image = new URL('/icon-512.png', Astro.site).href;
 const jsonLd = structuredData && JSON.stringify(structuredData).replace(/</g, '\\u003c');
@@ -54,22 +61,13 @@ const jsonLd = structuredData && JSON.stringify(structuredData).replace(/</g, '\
       applyTheme(savedTheme);
     </script>
   </head>
-  <body>
+  <body class:list={[bodyClass, { ruled: header && !bodyClass }]}>
+    {header && <SiteHeader themeButton={themeButton} />}
     <slot />
+    <SiteDialogs themeButton={themeButton} />
     <div id="toast" role="status"></div>
     <script>
-      import { toast } from '../scripts/toast';
-
-      document.querySelectorAll<HTMLElement>('[data-copy]').forEach((button) =>
-        button.addEventListener('click', async () => {
-          try {
-            await navigator.clipboard.writeText(button.dataset.copy!);
-            toast(button.dataset.copied ?? 'Link copied to clipboard.');
-          } catch {
-            toast('Could not copy the link.');
-          }
-        }),
-      );
+      import '../scripts/site';
     </script>
   </body>
 </html>
