@@ -141,12 +141,12 @@ const tools = [
               <span>• {job.duration}</span>
             </p>
             <p>{job.description}</p>
-            {job.links && (
+            {job.links?.map(({ title, items }) => (
               <>
-                <h4>{job.linksTitle ?? 'Projects'}</h4>
-                <p class="projects">{job.links.map((link) => <a href={link.url}>{link.name}</a>)}</p>
+                <h4>{title}</h4>
+                <p class="projects">{items.map((link) => <a href={link.url}>{link.name}</a>)}</p>
               </>
-            )}
+            ))}
           </article>
         ))}
         <h2 class="dotted">Side Projects</h2>
