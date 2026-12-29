@@ -150,4 +150,9 @@ export const sideProjects = [
     url: 'https://079club.in/',
     description: "A local's guide to Ahmedabad: where to eat, what to see, and day trips.",
   },
+  {
+    name: 'bruu.in',
+    url: 'https://piedcipher.github.io/bruu.in/',
+    description: 'How coffee brews: six brewers, animated side by side. Set your dose and brew along in real time.',
+  },
 ];

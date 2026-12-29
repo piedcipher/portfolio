@@ -53,7 +53,7 @@ const items = projects.map((project) => {
   ul { margin: 0; padding: 0; list-style: none; }
   .cards { display: grid; gap: 20px; }
   @media (min-width: 640px) { .cards { grid-template-columns: 1fr 1fr; } .big { grid-column: span 2; } }
-  @media (min-width: 980px) { .cards { grid-template-columns: repeat(3, 1fr); } }
+  @media (min-width: 980px) { .cards { grid-template-columns: repeat(3, 1fr); } .big { grid-column: auto; } }
   .cards li { display: flex; flex-direction: column; padding: 10px; border-radius: 6px; background: var(--card); box-shadow: 0 2px 8px rgb(0 0 0 / 0.18); }
   .frame { display: grid; place-items: center; position: relative; overflow: hidden; aspect-ratio: 16 / 10; border-radius: 3px; background: var(--placeholder); }
   .frame img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; }
@@ -63,8 +63,13 @@ const items = projects.map((project) => {
   dl { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px 56px; margin: 0; text-align: center; }
   dl div { display: flex; flex-direction: column-reverse; }
   dd { margin: 0; color: var(--ink); font-size: clamp(44px, 8vw, 68px); line-height: 1.1; }
+  @media (min-width: 980px) {
+    .big .frame { flex: none; aspect-ratio: 16 / 10; min-height: 0; padding: 10px; }
+    .big dl { gap: 12px 28px; }
+    .big dd { font-size: 48px; }
+  }
   .about { display: flex; flex-direction: column; padding: 12px 6px 6px; }
-  .cards li:not(.big) .about { flex: 1; }
+  .about { flex: 1; }
   .about p { margin: 0 0 8px; }
   .about .kind, .about .made { font-size: 15px; opacity: 0.8; }
   .about .kind { margin: 0; }
