@@ -43,6 +43,18 @@ export const projects: Project[] = [
     ],
   },
   {
+    name: 'bruu.in',
+    kind: 'Side project',
+    description:
+      'How coffee brews: six brewers, animated side by side, from V60 to South Indian filter. Set your dose and brew along in real time.',
+    image: 'bruu.webp',
+    alt: 'Drawings of a V60, an AeroPress and a moka pot, each partway through a brew',
+    links: [
+      { name: 'Website', url: 'https://piedcipher.github.io/bruu.in/' },
+      { name: 'Code', url: 'https://github.com/piedcipher/bruu.in' },
+    ],
+  },
+  {
     name: 'Multipl',
     kind: 'Work',
     description:
