@@ -29,7 +29,7 @@ Someone I worked with wrote [his journey](https://danagbemava.github.io/posts/20
 
 I'm unemployed right now. Did some freelance.
 
-Did some travelling and wedding trips. Focused on cycling, walking and fitness. Started hanging out with society folks. Attended sessions around conscious life design by Dhvanit, ex-RJ. Set up this blog in my portfolio.
+Did some travelling and wedding trips. Focused on cycling, walking and fitness. Attended sessions around conscious life design by Dhvanit, ex-RJ. Set up this blog in my portfolio.
 
 Rewatched my fav shows: Batman, Reacher, The Boys, Kohrra, Narcos, Better Call Saul. Played Max Payne and GTA San Andreas on mobile, and I'm playing Hay Day right now too.
 
